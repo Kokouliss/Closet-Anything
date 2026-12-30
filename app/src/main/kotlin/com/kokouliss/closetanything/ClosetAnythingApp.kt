@@ -1,5 +1,14 @@
 package com.kokouliss.closetanything
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.navigation3.runtime.NavKey
+import com.kokouliss.closetanything.core.data.log.AppLog
+import com.kokouliss.closetanything.core.ui.theme.Motion
+import com.kokouliss.closetanything.core.domain.model.Arrival
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,10 +35,14 @@ import com.kokouliss.closetanything.core.ui.theme.ClosetAnythingTheme
 import com.kokouliss.closetanything.core.ui.theme.pageChange
 import com.kokouliss.closetanything.core.ui.theme.rememberReducedMotion
 import com.kokouliss.closetanything.feature.auth.FirstNamePrompt
-import com.kokouliss.closetanything.feature.auth.ProfileKey
+import com.kokouliss.closetanything.feature.auth.HelpKey
+import com.kokouliss.closetanything.feature.auth.LogsKey
+import com.kokouliss.closetanything.feature.auth.SettingsKey
 import com.kokouliss.closetanything.feature.auth.SignInRoute
-import com.kokouliss.closetanything.feature.auth.profileEntries
+import com.kokouliss.closetanything.feature.auth.settingsEntries
 import com.kokouliss.closetanything.feature.household.HouseholdsKey
+import com.kokouliss.closetanything.feature.household.Notice
+import com.kokouliss.closetanything.feature.household.SpaceKey
 import com.kokouliss.closetanything.feature.household.householdEntries
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -53,11 +66,16 @@ internal class AppViewModel @Inject constructor(private val authRepository: Auth
     }
 }
 
+/** The big states of the app, one screen each. */
+private enum class Screen { Loading, SignedOut, Main }
+
+/** [opened] on a fresh start of the app, not after a rotation. */
 @Composable
 internal fun ClosetAnythingApp(
-    /** The code of an invite link that opened the app, handled once the person is signed in. */
-    inviteCode: String?,
-    onInviteHandled: () -> Unit,
+    opened: Boolean,
+    /** What opened the app from outside, an invite link or a scanned label, handled once the person is signed in. */
+    arrival: Arrival?,
+    onArrivalHandled: () -> Unit,
     viewModel: AppViewModel = hiltViewModel(),
 ) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
@@ -65,28 +83,65 @@ internal fun ClosetAnythingApp(
         viewModel.onAppStart()
         onStopOrDispose {}
     }
-    when (authState) {
-        AuthState.Loading -> Surface { LoadingBox() }
-        AuthState.SignedOut -> SignInRoute()
-        AuthState.SignedIn -> {
-            SignedInNavigation(inviteCode, onInviteHandled)
-            FirstNamePrompt()
+    LaunchedEffect(authState) { AppLog.i("App", "Auth $authState") }
+    // Just opened, the app shows one whole loop of the loader, however fast it knows who is signed
+    // in: Firebase answers from its cache within a frame or two. The screen fades in over the loop's
+    // last part, where the knobs fade too. Not with animations off.
+    val still = rememberReducedMotion()
+    var opening by remember { mutableStateOf(opened && !still) }
+    if (opening) LaunchedEffect(Unit) {
+        delay((Motion.LOADER_LOOP - Motion.LONG).toLong())
+        opening = false
+    }
+    val screen = when {
+        opening || authState == AuthState.Loading -> Screen.Loading
+        authState == AuthState.SignedOut -> Screen.SignedOut
+        else -> Screen.Main
+    }
+    Crossfade(screen, animationSpec = tween(Motion.LONG), label = "screen") { current ->
+        when (current) {
+            Screen.Loading -> Surface { LoadingBox() }
+            Screen.SignedOut -> SignInRoute()
+            Screen.Main -> {
+                SignedInNavigation(arrival, onArrivalHandled)
+                FirstNamePrompt()
+            }
         }
     }
 }
 
+/** Puts [page] on top, once: a second quick tap finds it there already. */
+internal fun MutableList<NavKey>.open(page: NavKey) {
+    if (lastOrNull() != page) add(page)
+}
+
+/**
+ * Takes [page] off the top. Nothing happens when it already left, as on a second quick tap on Back
+ * while the page slides away, or when it is the only one: NavDisplay crashes on an empty stack.
+ */
+internal fun MutableList<NavKey>.close(page: NavKey) {
+    if (size > 1 && last() == page) removeAt(lastIndex)
+}
+
 @Composable
-private fun SignedInNavigation(inviteCode: String?, onInviteHandled: () -> Unit) {
+private fun SignedInNavigation(arrival: Arrival?, onArrivalHandled: () -> Unit) {
     val backStack = rememberNavBackStack(HouseholdsKey)
-    val goBack: () -> Unit = { backStack.removeLastOrNull() }
+    val current = backStack.lastOrNull()
+    LaunchedEffect(current) { AppLog.i("Nav", "Screen ${current?.let { it::class.simpleName }}") }
     // A message from a screen that closed itself, shown once by the screen now on top.
-    var notice by rememberSaveable { mutableStateOf<String?>(null) }
+    var notice by rememberSaveable { mutableStateOf<Notice?>(null) }
+    // A scanned label opens its place on top of whatever page is showing.
+    LaunchedEffect(arrival) {
+        val label = (arrival as? Arrival.Scanned)?.label ?: return@LaunchedEffect
+        backStack.open(SpaceKey(label.householdId, label.spaceId, label.boxId, fromLabel = true))
+        onArrivalHandled()
+    }
 
     // Deeper comes in from the right, back from the left, also under a back swipe.
     val slide = !rememberReducedMotion()
     NavDisplay(
         backStack = backStack,
-        onBack = goBack,
+        onBack = { backStack.close(backStack.last()) },
         transitionSpec = { pageChange(forward = true, slide) },
         popTransitionSpec = { pageChange(forward = false, slide) },
         predictivePopTransitionSpec = { pageChange(forward = false, slide) },
@@ -96,19 +151,20 @@ private fun SignedInNavigation(inviteCode: String?, onInviteHandled: () -> Unit)
         ),
         entryProvider = entryProvider {
             householdEntries(
-                onOpen = { backStack.add(it) },
-                onOpenProfile = { backStack.add(ProfileKey) },
-                onBack = goBack,
-                onGone = { message ->
+                onOpen = backStack::open,
+                onOpenSettings = { backStack.open(SettingsKey) },
+                onBack = backStack::close,
+                onGone = { page, message ->
                     notice = message
-                    goBack()
+                    backStack.close(page)
                 },
                 notice = notice,
                 onNoticeShown = { notice = null },
-                inviteCode = inviteCode,
-                onInviteHandled = onInviteHandled,
+                inviteCode = (arrival as? Arrival.Invite)?.code,
+                onInviteHandled = onArrivalHandled,
+                startNotices = { host -> StartNotices(host) },
             )
-            profileEntries(onBack = goBack)
+            settingsEntries(onBack = backStack::close, onOpenLogs = { backStack.open(LogsKey) }, onOpenHelp = { backStack.open(HelpKey) })
         },
     )
 }
@@ -118,7 +174,6 @@ private fun SignedInNavigation(inviteCode: String?, onInviteHandled: () -> Unit)
 internal fun SetupNeededScreen() {
     Surface {
         EmptyState(
-            icon = AppIcons.Refresh,
             title = stringResource(R.string.setup_needed_title),
             body = stringResource(R.string.setup_needed_body),
         )

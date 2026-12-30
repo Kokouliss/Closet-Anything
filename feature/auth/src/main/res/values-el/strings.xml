@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_auth_title">Closet Anything</string>
-    <string name="feature_auth_tagline">Πού είναι το καθένα: ρούχα, παπούτσια, κοσμήματα και οτιδήποτε άλλο, δωμάτιο δωμάτιο.</string>
+    <string name="feature_auth_tagline">Πού είναι το καθετί στο σπίτι, δωμάτιο δωμάτιο.</string>
     <string name="feature_auth_continue_with_google">Συνέχεια με Google</string>
     <string name="feature_auth_signing_in">Γίνεται σύνδεση…</string>
     <string name="feature_auth_error_no_account">Δεν βρέθηκε λογαριασμός Google στη συσκευή. Πρόσθεσε έναν από τις Ρυθμίσεις και δοκίμασε ξανά.</string>
@@ -34,7 +34,6 @@
     <string name="feature_auth_error_too_many_tries">Πολλές προσπάθειες. Περίμενε λίγα λεπτά και δοκίμασε ξανά.</string>
     <string name="feature_auth_error_email_not_enabled">Η σύνδεση με email δεν έχει ενεργοποιηθεί ακόμα στο Firebase. Δες τα βήματα ρύθμισης στο README.</string>
 
-    <string name="feature_auth_profile_title">Ρυθμίσεις</string>
     <string name="feature_auth_appearance">Εμφάνιση</string>
     <string name="feature_auth_appearance_light">Φωτεινή</string>
     <string name="feature_auth_appearance_dark">Σκούρα</string>
@@ -51,5 +50,71 @@
     <string name="feature_auth_delete_account_confirm_text_password">Φεύγεις από όλα τα νοικοκυριά. Ένα νοικοκυριό χωρίς άλλο μέλος διαγράφεται μαζί με όλα όσα έχει. Ένα νοικοκυριό που μοιράζεσαι συνεχίζει χωρίς εσένα· αν είσαι ο ιδιοκτήτης, ιδιοκτήτης γίνεται το επόμενο μέλος. Τα πράγματα που πρόσθεσες μένουν εκεί. Θα γράψεις τον κωδικό σου άλλη μία φορά.</string>
     <string name="feature_auth_confirm_its_you">Επιβεβαίωσε ότι είσαι εσύ</string>
     <string name="feature_auth_delete_account_failed_password">Η διαγραφή δεν έγινε. Έλεγξε τη σύνδεσή σου και τον κωδικό σου.</string>
+    <string name="feature_auth_settings_title">Ρυθμίσεις</string>
+    <string name="feature_auth_look">Εμφάνιση</string>
+    <string name="feature_auth_appearance_hint">Το «Ίδια με του κινητού» αλλάζει μαζί με τη σκούρα λειτουργία του κινητού.</string>
+    <string name="feature_auth_animations">Κινήσεις</string>
+    <string name="feature_auth_animations_hint">Κλειστό, οι σελίδες, τα συρτάρια και το σήμα φόρτωσης μένουν ακίνητα.</string>
+
+    <!-- Help: the answers name the app's own buttons, so change both together. -->
+    <string name="feature_auth_help">Βοήθεια</string>
+    <string name="feature_auth_help_row">Ερωτήσεις και απαντήσεις</string>
+    <string name="feature_auth_help_hint">Δέκα σύντομες απαντήσεις.</string>
+    <string name="feature_auth_help_q_add">Πώς προσθέτω κάτι;</string>
+    <string name="feature_auth_help_a_add">Άνοιξε ένα δωμάτιο και μετά μια θέση. Πάτησε Προσθήκη, βγάλε μια φωτογραφία, δώσε όνομα και πάτησε Αποθήκευση. Το «Αποθήκευση και επόμενο» κρατά τη φόρμα ανοιχτή για το επόμενο, στην ίδια θέση.</string>
+    <string name="feature_auth_help_q_find">Πού είναι το…;</string>
+    <string name="feature_auth_help_a_find">Άνοιξε τα Πράγματα και γράψε λίγα γράμματα. Κάθε αποτέλεσμα δείχνει το δωμάτιο, τη θέση και το κουτί του. Η αναζήτηση διαβάζει και τις σημειώσεις και τις λέξεις-κλειδιά, και λέει ποιο από αυτά ταίριαξε.</string>
+    <string name="feature_auth_help_q_box">Τι είναι το κουτί;</string>
+    <string name="feature_auth_help_a_box">Το κουτί είναι ένα πράγμα που έχει μέσα άλλα πράγματα. Σε μια θέση, πάτησε Προσθήκη και άνοιξε το «Είναι κουτί». Όταν μετακινείς ένα κουτί, ό,τι έχει μέσα πάει μαζί του.</string>
+    <string name="feature_auth_help_q_label">Πώς δουλεύουν οι ετικέτες;</string>
+    <string name="feature_auth_help_a_label">Άνοιξε μια θέση ή ένα κουτί και πάτησε Ετικέτα. Τύπωσε τη σελίδα ή στείλε την, και κόλλησε την ετικέτα. Αργότερα, πάτησε Σάρωση ετικέτας στην πρώτη σελίδα και η εφαρμογή ανοίγει ό,τι έχει μέσα, χωρίς να ανοίξεις το κουτί.</string>
+    <string name="feature_auth_help_q_lent">Δάνεισα κάτι σε κάποιον.</string>
+    <string name="feature_auth_help_a_lent">Στο πράγμα, πάτησε Δάνεισμα και γράψε ποιος το έχει. Στα Πράγματα, τα Δανεισμένα δείχνουν ό,τι λείπει και από πότε. Πάτησε Γύρισε όταν επιστρέψει.</string>
+    <string name="feature_auth_help_q_list">Σε τι χρησιμεύουν οι λίστες;</string>
+    <string name="feature_auth_help_a_list">Μια λίστα μαζεύει πράγματα για ένα ταξίδι, μια αλλαγή εποχής ή ένα ξεκαθάρισμα, και σε περνά από το σπίτι δωμάτιο δωμάτιο. Τσέκαρε κάθε πράγμα καθώς το παίρνεις. Για να τη γεμίσεις γρήγορα, φίλτραρε τα Πράγματα, για παράδειγμα με τα Χειμωνιάτικα, και πάτησε «Πρόσθεσέ τα σε λίστα».</string>
+    <string name="feature_auth_help_q_deleted">Έσβησα κάτι κατά λάθος.</string>
+    <string name="feature_auth_help_a_deleted">Πάτησε αμέσως Αναίρεση στο κάτω μέρος της σελίδας. Αργότερα, άνοιξε τον Κάδο από το μενού της πρώτης σελίδας: τα πράγματα περιμένουν εκεί 30 μέρες, και η Επαναφορά τα γυρίζει πίσω. Εκεί περιμένει και ό,τι είχε μέσα ένα δωμάτιο ή μια θέση που έσβησες.</string>
+    <string name="feature_auth_help_q_join">Πώς μπαίνουν άλλοι στο νοικοκυριό μου;</string>
+    <string name="feature_auth_help_a_join">Πάτησε Μέλη στην πρώτη σελίδα και προσκάλεσε με κωδικό, σύνδεσμο, κωδικό QR ή email. Όποιος μπει βλέπει και αλλάζει τα ίδια δωμάτια, και παίρνει ένα δικό του σχήμα για να σημαδεύει τα δικά του.</string>
+    <string name="feature_auth_help_q_stored">Πού φυλάγονται όλα αυτά;</string>
+    <string name="feature_auth_help_a_stored">Στο cloud, στο νοικοκυριό σου, με ένα αντίγραφο σε αυτό το κινητό, ώστε η εφαρμογή να δουλεύει χωρίς σήμα και να συγχρονίζει μετά. Η Εξαγωγή σε CSV, στο μενού της πρώτης σελίδας, φτιάχνει αρχείο για υπολογιστικό φύλλο με τα πάντα.</string>
+    <string name="feature_auth_help_q_wrong">Κάτι πήγε στραβά.</string>
+    <string name="feature_auth_help_a_wrong">Άνοιξε το Αρχείο καταγραφής στις Ρυθμίσεις και στείλε το, ή πάτησε Γράψε μας. Το αρχείο λέει τι έκανε η εφαρμογή και δεν κρατά κλειδιά, κωδικούς ή email.</string>
+
+    <string name="feature_auth_about">Σχετικά</string>
+    <string name="feature_auth_build">Έκδοση %1$d</string>
+    <string name="feature_auth_build_hint">Πάτησε για να δεις τι νέο υπάρχει.</string>
+    <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
+    <!-- Newest last. Every pull request that changes what a person sees adds a line here, in both languages. -->
+    <string-array name="feature_auth_whats_new_items">
+        <item>Η εφαρμογή μοιάζει πια με το εικονίδιό της: μια συρταριέρα σε πράσινο, με σήμα φόρτωσης που βάζει τα έξι πόμολα</item>
+        <item>Δωμάτια, Πράγματα και Λίστες στο κάτω μέρος της πρώτης σελίδας</item>
+        <item>Πράγματα: αναζήτηση με φίλτρα ανά άτομο, εποχή και Δανεισμένα, και η αναζήτηση λέει τι ταίριαξε</item>
+        <item>Ποιανού είναι, η εποχή του, και Δάνεισμα με Γύρισε, σε κάθε πράγμα</item>
+        <item>Ετικέτες για εκτύπωση σε θέση ή κουτί, και Σάρωση ετικέτας για να το ανοίξεις</item>
+        <item>Λίστες που σε περνούν από το σπίτι δωμάτιο δωμάτιο, για ταξίδι, εποχή ή ξεκαθάρισμα</item>
+        <item>Αναίρεση μετά από κάθε διαγραφή, και Κάδος που κρατά τα πράγματα 30 μέρες</item>
+        <item>Εξαγωγή σε CSV, και «Αποθήκευση και επόμενο»</item>
+        <item>Ρυθμίσεις με μία σειρά, με Βοήθεια, Γράψε μας, Μοιράσου την εφαρμογή και Αρχείο καταγραφής</item>
+    </string-array>
+    <string name="feature_auth_privacy">Πολιτική απορρήτου</string>
+    <string name="feature_auth_privacy_hint">Τι κρατά η εφαρμογή για σένα, και πώς σβήνεις τον λογαριασμό σου.</string>
+    <string name="feature_auth_write_to_us">Γράψε μας</string>
+    <string name="feature_auth_write_to_us_hint">Μια ερώτηση, μια ευχή ή ένα πρόβλημα, με email.</string>
+    <string name="feature_auth_write_to_us_subject">Closet Anything</string>
+    <string name="feature_auth_write_to_us_body">\n\n—\nΈκδοση %1$d, Android %2$s, %3$s</string>
+    <string name="feature_auth_share_app">Μοιράσου την εφαρμογή</string>
+    <string name="feature_auth_share_app_hint">Στείλε σε έναν φίλο τον σύνδεσμο της σελίδας της.</string>
+    <string name="feature_auth_share_app_text">Closet Anything: πού είναι το καθετί στο σπίτι, δωμάτιο δωμάτιο. %1$s</string>
+    <string name="feature_auth_no_app">Καμία εφαρμογή σε αυτό το κινητό δεν ανοίγει αυτό.</string>
+    <string name="feature_auth_troubleshooting">Αντιμετώπιση προβλημάτων</string>
+    <string name="feature_auth_logs">Αρχείο καταγραφής</string>
+    <string name="feature_auth_logs_hint">Τι έκανε η εφαρμογή και κάθε σφάλμα, για να βρεθεί τι πήγε στραβά. Στείλε το όταν αναφέρεις ένα πρόβλημα.</string>
+    <string name="feature_auth_logs_location">Αποθηκεύεται στο %1$s</string>
+    <string name="feature_auth_share_logs">Κοινοποίηση καταγραφής</string>
+    <string name="feature_auth_clear_logs">Καθαρισμός καταγραφής</string>
+    <string name="feature_auth_clear_logs_confirm_text">Η καταγραφή σε αυτό το κινητό διαγράφεται. Η εφαρμογή ξεκινά αμέσως καινούργια.</string>
+    <string name="feature_auth_logs_empty_title">Δεν έχει καταγραφεί τίποτα ακόμα</string>
+    <string name="feature_auth_logs_empty_body">Χρησιμοποίησε λίγο την εφαρμογή και ξαναέλα.</string>
     <string name="feature_auth_maker">AnyKind Apps</string>
 </resources>
