@@ -31,9 +31,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemColors
@@ -73,14 +77,16 @@ fun LoadingBox(modifier: Modifier = Modifier) {
         },
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        AppLoader(Modifier.size(72.dp))
     }
 }
 
-/** Centered icon, title and explanation for a screen that has nothing to show yet. */
+/**
+ * What a screen with nothing to show yet says: an empty drawer that opens once, a title, one line
+ * in the app's voice, and the button that fills the page.
+ */
 @Composable
 fun EmptyState(
-    @DrawableRes icon: Int,
     title: String,
     body: String,
     modifier: Modifier = Modifier,
@@ -97,17 +103,15 @@ fun EmptyState(
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                AppIcon(icon, null, Modifier.size(40.dp), MaterialTheme.colorScheme.onPrimaryContainer)
-            }
+            EmptyDrawer()
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
             )
             Text(
                 body,
@@ -222,4 +226,49 @@ fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         AppIcon(AppIcons.ArrowBack, stringResource(R.string.core_ui_back))
     }
+}
+
+/**
+ * A filter or choice chip. On, it takes the green of the logo under white with a tick: Material's
+ * own pale fill is barely apart from the paper.
+ */
+@Composable
+fun AppFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    /** What stands before the label while the chip is off, for example a person's mark. */
+    leading: (@Composable () -> Unit)? = null,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = if (selected) ({ AppIcon(AppIcons.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }) else leading,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        modifier = modifier,
+    )
+}
+
+/**
+ * The one filled button of the app: the lead green with white text, the same fill as the floating
+ * button. Material's own filled button takes the darker green that text and outlines use.
+ */
+@Composable
+fun AppButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        content = content,
+    )
 }

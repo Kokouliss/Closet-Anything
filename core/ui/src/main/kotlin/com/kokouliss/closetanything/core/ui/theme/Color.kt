@@ -2,86 +2,103 @@ package com.kokouliss.closetanything.core.ui.theme
 
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.MaterialTheme
+import com.kokouliss.closetanything.core.domain.design.Palette.Dark
+import com.kokouliss.closetanything.core.domain.design.Palette.Light
 
-// From Panos's AnyKind kit: the ink and paper neutrals the whole family shares, and the teal of the
-// logo triangle as this app's lead colour (Shelf has the amber square, Cookbook the red circle).
-// The lead is darkened where it is text or a button, so it reads at 4.5 to 1 on paper; the bright
-// teal of the logo itself only appears as a tint. ColorContrastTest keeps every text pair readable.
+// Graphite paper and ink with green, the colour of this app's piece, as the lead: the green of the
+// logo as a fill under white text (the add button, the tick, the active chip), and a darker step of
+// it by day, a lighter one by night, for text, links and the main button. Fixed colours on purpose,
+// so the app keeps the family look instead of following the wallpaper. The values and their
+// contrast test live in core/domain.
 val LightColors = lightColorScheme(
-    primary = Color(0xFF21677A),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD6EBEF),
-    onPrimaryContainer = Color(0xFF0F3C47),
-    secondary = Color(0xFF4A4D55),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFEDEEF2),
-    onSecondaryContainer = Color(0xFF171A21),
-    tertiary = Color(0xFF8A5E13),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF6EBD2),
-    onTertiaryContainer = Color(0xFF3E2A05),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    background = Color(0xFFF7F7FA),
-    onBackground = Color(0xFF171A21),
-    surface = Color(0xFFF7F7FA),
-    onSurface = Color(0xFF171A21),
-    surfaceVariant = Color(0xFFEDEEF2),
-    onSurfaceVariant = Color(0xFF4A4D55),
-    outline = Color(0xFF74767E),
-    outlineVariant = Color(0xFFDCDEE5),
-    scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFF2C323A),
-    inverseOnSurface = Color(0xFFECEEF2),
-    inversePrimary = Color(0xFF8FD0E0),
-    surfaceDim = Color(0xFFD8DAE0),
-    surfaceBright = Color(0xFFFFFFFF),
-    // Cards and sheets are white, so they stand out from the paper under them.
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFEDEEF2),
-    surfaceContainerHigh = Color(0xFFE8EAEF),
-    surfaceContainerHighest = Color(0xFFE3E5EA),
+    primary = Color(Light.LEAD_TEXT),
+    onPrimary = Color(Light.SURFACE),
+    primaryContainer = Color(Light.LEAD),
+    onPrimaryContainer = Color(Light.ON_LEAD),
+    secondary = Color(Light.MUTED),
+    onSecondary = Color(Light.SURFACE),
+    secondaryContainer = Color(Light.LEAD_SOFT),
+    onSecondaryContainer = Color(Light.LEAD_TEXT),
+    tertiary = Color(Light.LEAD_TEXT),
+    onTertiary = Color(Light.SURFACE),
+    tertiaryContainer = Color(Light.LEAD_SOFT),
+    onTertiaryContainer = Color(Light.LEAD_TEXT),
+    error = Color(Light.DANGER),
+    onError = Color(Light.SURFACE),
+    errorContainer = Color(Light.DANGER_SOFT),
+    onErrorContainer = Color(Light.DANGER),
+    background = Color(Light.BACKGROUND),
+    onBackground = Color(Light.INK),
+    surface = Color(Light.BACKGROUND),
+    onSurface = Color(Light.INK),
+    surfaceVariant = Color(Light.SURFACE_2),
+    onSurfaceVariant = Color(Light.MUTED),
+    outline = Color(Light.OUTLINE),
+    outlineVariant = Color(Light.LINE),
+    surfaceDim = Color(Light.LINE),
+    surfaceBright = Color(Light.SURFACE),
+    // Cards are white, so they stand out from the paper under them.
+    surfaceContainerLowest = Color(Light.SURFACE),
+    surfaceContainerLow = Color(Light.SURFACE),
+    surfaceContainer = Color(Light.SURFACE_2),
+    // Dialogs stand on this with muted text, which needs at least 4.5 to 1: white, like the cards.
+    surfaceContainerHigh = Color(Light.SURFACE),
+    surfaceContainerHighest = Color(Light.SURFACE_2),
+    inverseSurface = Color(Dark.SURFACE),
+    inverseOnSurface = Color(Dark.INK),
+    inversePrimary = Color(Dark.LEAD_TEXT),
 )
 
-// The same at night: the ink of the AnyKind logos as paper, bright writing, a lighter teal.
 val DarkColors = darkColorScheme(
-    primary = Color(0xFF8FD0E0),
-    onPrimary = Color(0xFF00363F),
-    primaryContainer = Color(0xFF1F5C6B),
-    onPrimaryContainer = Color(0xFFD4F0F6),
-    secondary = Color(0xFFB9BDC6),
-    onSecondary = Color(0xFF171A21),
-    secondaryContainer = Color(0xFF2C323A),
-    onSecondaryContainer = Color(0xFFECEEF2),
-    tertiary = Color(0xFFE2B65C),
-    onTertiary = Color(0xFF3E2A05),
-    tertiaryContainer = Color(0xFF5A4010),
-    onTertiaryContainer = Color(0xFFF6EBD2),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF121417),
-    onBackground = Color(0xFFECEEF2),
-    surface = Color(0xFF121417),
-    onSurface = Color(0xFFECEEF2),
-    surfaceVariant = Color(0xFF2C323A),
-    onSurfaceVariant = Color(0xFFB9BDC6),
-    outline = Color(0xFF8C9099),
-    outlineVariant = Color(0xFF3A3F47),
-    scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFFECEEF2),
-    inverseOnSurface = Color(0xFF2C323A),
-    inversePrimary = Color(0xFF21677A),
-    surfaceDim = Color(0xFF121417),
-    surfaceBright = Color(0xFF353A42),
-    surfaceContainerLowest = Color(0xFF0C0E11),
-    surfaceContainerLow = Color(0xFF1B1E23),
-    surfaceContainer = Color(0xFF20242A),
-    surfaceContainerHigh = Color(0xFF262B32),
-    surfaceContainerHighest = Color(0xFF2C323A),
+    primary = Color(Dark.LEAD_TEXT),
+    onPrimary = Color(Dark.BACKGROUND),
+    primaryContainer = Color(Dark.LEAD),
+    onPrimaryContainer = Color(Dark.ON_LEAD),
+    secondary = Color(Dark.MUTED),
+    onSecondary = Color(Dark.BACKGROUND),
+    secondaryContainer = Color(Dark.LEAD_SOFT),
+    onSecondaryContainer = Color(Dark.LEAD_TEXT),
+    tertiary = Color(Dark.LEAD_TEXT),
+    onTertiary = Color(Dark.BACKGROUND),
+    tertiaryContainer = Color(Dark.LEAD_SOFT),
+    onTertiaryContainer = Color(Dark.LEAD_TEXT),
+    error = Color(Dark.DANGER),
+    onError = Color(Dark.BACKGROUND),
+    errorContainer = Color(Dark.DANGER_SOFT),
+    onErrorContainer = Color(Dark.DANGER),
+    background = Color(Dark.BACKGROUND),
+    onBackground = Color(Dark.INK),
+    surface = Color(Dark.BACKGROUND),
+    onSurface = Color(Dark.INK),
+    surfaceVariant = Color(Dark.SURFACE_2),
+    onSurfaceVariant = Color(Dark.MUTED),
+    outline = Color(Dark.OUTLINE),
+    outlineVariant = Color(Dark.LINE),
+    surfaceDim = Color(Dark.BACKGROUND),
+    surfaceBright = Color(Dark.SURFACE_2),
+    surfaceContainerLowest = Color(Dark.BACKGROUND),
+    surfaceContainerLow = Color(Dark.SURFACE),
+    surfaceContainer = Color(Dark.SURFACE_2),
+    // Dialogs stand on this with muted text; one step lighter would drop that text under 4.5 to 1.
+    surfaceContainerHigh = Color(Dark.SURFACE_2),
+    surfaceContainerHighest = Color(Dark.SURFACE_2),
+    inverseSurface = Color(Light.SURFACE_2),
+    inverseOnSurface = Color(Light.INK),
+    inversePrimary = Color(Light.LEAD_TEXT),
 )
+
+/**
+ * The colour of piece [index] of the six (pill, circle, square, diamond, plus, triangle) for the
+ * theme in use: a person's own mark in a household. For drawings only, never for text.
+ */
+@Composable
+@ReadOnlyComposable
+fun pieceColor(index: Int): Color {
+    val pieces = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Dark.PIECES else Light.PIECES
+    return Color(pieces[index.mod(pieces.size)])
+}

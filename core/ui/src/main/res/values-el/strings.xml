@@ -3,6 +3,8 @@
     <string name="core_ui_back">Πίσω</string>
     <string name="core_ui_cancel">Άκυρο</string>
     <string name="core_ui_save">Αποθήκευση</string>
+    <string name="core_ui_close">Κλείσιμο</string>
+    <string name="core_ui_edit">Επεξεργασία</string>
     <string name="core_ui_delete">Διαγραφή</string>
     <string name="core_ui_more_options">Περισσότερες επιλογές</string>
     <string name="core_ui_loading">Φόρτωση</string>
