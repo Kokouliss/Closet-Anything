@@ -59,7 +59,7 @@ service cloud.firestore {
 
     function validThing(thing) {
       return thing.keys().hasOnly(['name', 'roomId', 'spaceId', 'boxId', 'box', 'note', 'quantity', 'tags', 'thumbnail',
-          'createdByName', 'createdAt'])
+          'createdByName', 'createdAt', 'ownerId', 'season', 'lentTo', 'lentAt', 'trashedAt'])
         && validName(thing.name)
         && thing.roomId is string
         && thing.spaceId is string
@@ -69,7 +69,21 @@ service cloud.firestore {
         && (!('quantity' in thing) || (thing.quantity is int && thing.quantity >= 1 && thing.quantity <= 999))
         && (!('tags' in thing) || (thing.tags is list && thing.tags.size() <= 10))
         && (!('thumbnail' in thing) || (thing.thumbnail is bytes && thing.thumbnail.size() <= 60000))
-        && thing.createdByName is string && thing.createdByName.size() <= 100;
+        && thing.createdByName is string && thing.createdByName.size() <= 100
+        && (!('ownerId' in thing) || (thing.ownerId is string && thing.ownerId.size() <= 128))
+        && (!('season' in thing) || thing.season in ['summer', 'winter'])
+        && (!('lentTo' in thing) || validName(thing.lentTo))
+        && (!('lentAt' in thing) || thing.lentAt is timestamp)
+        && (!('trashedAt' in thing) || thing.trashedAt is timestamp);
+    }
+
+    // A list points at things by id. 300 ids keep the document far under Firestore's 1 MiB.
+    function validList(list) {
+      return list.keys().hasOnly(['name', 'thingIds', 'checked', 'createdByName', 'createdAt'])
+        && validName(list.name)
+        && list.thingIds is list && list.thingIds.size() <= 300
+        && list.checked is list && list.checked.size() <= 300
+        && list.createdByName is string && list.createdByName.size() <= 100;
     }
 
     match /households/{householdId} {
@@ -197,6 +211,11 @@ service cloud.firestore {
       match /spaces/{spaceId} {
         allow read, delete: if isMember(householdId);
         allow create, update: if isMember(householdId) && validSpace(request.resource.data);
+      }
+
+      match /lists/{listId} {
+        allow read, delete: if isMember(householdId);
+        allow create, update: if isMember(householdId) && validList(request.resource.data);
       }
 
       match /things/{thingId} {

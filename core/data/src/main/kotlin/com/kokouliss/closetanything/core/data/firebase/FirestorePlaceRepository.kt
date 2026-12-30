@@ -36,9 +36,9 @@ internal class FirestorePlaceRepository @Inject constructor(
     }
 
     override suspend fun deleteRoom(householdId: String, roomId: String) {
-        // shortcut: what is in the room is deleted from the phone, which offline only knows what it has cached.
+        // shortcut: what is in the room goes to the trash from the phone, which offline only knows what it has cached.
         try {
-            db.deleteThings(things(householdId).whereEqualTo(Fields.ROOM_ID, roomId).get().await().documents.map { it.reference })
+            db.trashThings(things(householdId).whereEqualTo(Fields.ROOM_ID, roomId).get().await().documents.map { it.reference })
             val batch = db.batch()
             spaces(householdId).whereEqualTo(Fields.ROOM_ID, roomId).get().await().documents.forEach { batch.delete(it.reference) }
             batch.delete(rooms(householdId).document(roomId)).commit().logFailure("delete room")
@@ -59,7 +59,7 @@ internal class FirestorePlaceRepository @Inject constructor(
 
     override suspend fun deleteSpace(householdId: String, spaceId: String) {
         try {
-            db.deleteThings(things(householdId).whereEqualTo(Fields.SPACE_ID, spaceId).get().await().documents.map { it.reference })
+            db.trashThings(things(householdId).whereEqualTo(Fields.SPACE_ID, spaceId).get().await().documents.map { it.reference })
         } catch (e: FirebaseFirestoreException) {
             // Offline with nothing cached: the space itself still goes.
         }

@@ -262,3 +262,43 @@ test('photos are stored and read by members only, within the size limit', async 
   await assertFails(setDoc(doc(member(), `${HOME}/things/t1/photo/full`), { data: 'text' }));
   await assertSucceeds(deleteDoc(doc(member(), `${THING}/photo/full`)));
 });
+
+test('whose it is, the season, lent out and the trash are written the way the app writes them', async () => {
+  const thing = doc(member(), THING);
+  // Each newer field goes in a write of its own (see FirestoreSchema), so each shape is tried alone.
+  await assertSucceeds(updateDoc(thing, { ownerId: 'member', season: 'winter' }));
+  await assertSucceeds(updateDoc(thing, { ownerId: deleteField(), season: deleteField() }));
+  await assertSucceeds(updateDoc(thing, { lentTo: 'Nikos', lentAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(thing, { lentTo: deleteField(), lentAt: deleteField() }));
+  await assertSucceeds(updateDoc(thing, { trashedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(thing, { trashedAt: deleteField(), roomId: 'r1', spaceId: 's1', boxId: deleteField() }));
+  await assertFails(updateDoc(thing, { season: 'spring' }));
+  await assertFails(updateDoc(thing, { lentTo: '' }));
+  await assertFails(updateDoc(thing, { lentTo: 'x'.repeat(61) }));
+  await assertFails(updateDoc(thing, { lentAt: 'yesterday' }));
+  await assertFails(updateDoc(thing, { trashedAt: true }));
+  await assertFails(updateDoc(thing, { ownerId: 'x'.repeat(129) }));
+  await assertFails(updateDoc(doc(stranger(), THING), { trashedAt: serverTimestamp() }));
+});
+
+test('members keep lists of things, within the limit, and strangers cannot', async () => {
+  const LIST = `${HOME}/lists/l1`;
+  const list = (db, extra) => setDoc(doc(db, LIST), {
+    name: 'Ski trip', thingIds: ['t1'], checked: [], createdByName: 'Member', createdAt: serverTimestamp(), ...extra,
+  });
+  await assertFails(list(stranger()));
+  await assertFails(list(member(), { name: '' }));
+  await assertFails(list(member(), { thingIds: Array(301).fill('t') }));
+  await assertFails(list(member(), { checked: 'all' }));
+  await assertFails(list(member(), { extra: 1 }));
+  await assertSucceeds(list(member()));
+  await assertSucceeds(getDocs(collection(owner(), `${HOME}/lists`)));
+  await assertFails(getDocs(collection(stranger(), `${HOME}/lists`)));
+  await assertSucceeds(updateDoc(doc(owner(), LIST), { thingIds: arrayUnion('t2', 't3') }));
+  await assertSucceeds(updateDoc(doc(owner(), LIST), { checked: arrayUnion('t1') }));
+  await assertSucceeds(updateDoc(doc(member(), LIST), { thingIds: arrayRemove('t1'), checked: arrayRemove('t1') }));
+  await assertSucceeds(updateDoc(doc(member(), LIST), { checked: [] }));
+  await assertSucceeds(updateDoc(doc(member(), LIST), { name: 'Winter swap' }));
+  await assertFails(updateDoc(doc(stranger(), LIST), { name: 'Mine' }));
+  await assertSucceeds(deleteDoc(doc(member(), LIST)));
+});

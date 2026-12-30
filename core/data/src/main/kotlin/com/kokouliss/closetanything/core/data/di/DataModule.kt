@@ -4,10 +4,12 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.kokouliss.closetanything.core.data.firebase.FirebaseAuthRepository
 import com.kokouliss.closetanything.core.data.firebase.FirestoreHouseholdRepository
+import com.kokouliss.closetanything.core.data.firebase.FirestoreListRepository
 import com.kokouliss.closetanything.core.data.firebase.FirestorePlaceRepository
 import com.kokouliss.closetanything.core.data.firebase.FirestoreThingRepository
 import com.kokouliss.closetanything.core.domain.repository.AuthRepository
 import com.kokouliss.closetanything.core.domain.repository.HouseholdRepository
+import com.kokouliss.closetanything.core.domain.repository.ListRepository
 import com.kokouliss.closetanything.core.domain.repository.PlaceRepository
 import com.kokouliss.closetanything.core.domain.repository.ThingRepository
 import dagger.Binds
@@ -43,6 +45,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindThingRepository(impl: FirestoreThingRepository): ThingRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindListRepository(impl: FirestoreListRepository): ListRepository
 
     companion object {
         @Provides

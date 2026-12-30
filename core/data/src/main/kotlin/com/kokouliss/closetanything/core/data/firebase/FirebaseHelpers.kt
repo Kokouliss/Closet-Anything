@@ -1,6 +1,6 @@
 package com.kokouliss.closetanything.core.data.firebase
 
-import android.util.Log
+import com.kokouliss.closetanything.core.data.log.AppLog
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -43,5 +43,5 @@ internal suspend fun DocumentReference.cached(): DocumentSnapshot? =
  * later. A rejection (for example by the security rules) arrives much later, so it is only logged.
  */
 internal fun Task<*>.logFailure(action: String) {
-    addOnFailureListener { Log.w("ClosetAnythingSync", "Could not $action", it) }
+    addOnFailureListener { AppLog.w("Sync", "Could not $action", it) }
 }

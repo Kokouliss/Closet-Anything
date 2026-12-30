@@ -1,6 +1,6 @@
 package com.kokouliss.closetanything.core.data.firebase
 
-import android.util.Log
+import com.kokouliss.closetanything.core.data.log.AppLog
 import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
@@ -44,7 +44,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         if (result.additionalUserInfo?.isNewUser == true) asksForName.value = true
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Firebase rejected the Google sign-in", e)
+        AppLog.w(TAG, "Firebase rejected the Google sign-in", e)
         false
     }
 
@@ -69,7 +69,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         asksForName.value = false
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Could not change the name", e)
+        AppLog.w(TAG, "Could not change the name", e)
         false
     }
 
@@ -87,7 +87,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         auth.requireUser().sendEmailVerification().await()
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Could not send the confirmation email", e)
+        AppLog.w(TAG, "Could not send the confirmation email", e)
         false
     }
 
@@ -98,7 +98,7 @@ internal class FirebaseAuthRepository @Inject constructor(
             // The security rules read "confirmed" from the token, so it is renewed once the address is.
             if (user.isEmailVerified) user.getIdToken(true).await()
         } catch (e: FirebaseException) {
-            Log.w(TAG, "Could not check whether the email was confirmed", e)
+            AppLog.w(TAG, "Could not check whether the email was confirmed", e)
         }
     }
 
@@ -124,7 +124,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         user.delete().await()
         true
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Could not delete the account", e)
+        AppLog.w(TAG, "Could not delete the account", e)
         false
     }
 
@@ -132,7 +132,7 @@ internal class FirebaseAuthRepository @Inject constructor(
         block()
         EmailAuthResult.Success
     } catch (e: FirebaseException) {
-        Log.w(TAG, "Email sign-in did not work", e)
+        AppLog.w(TAG, "Email sign-in did not work", e)
         when (e) {
             is FirebaseNetworkException -> EmailAuthResult.Failed
             is FirebaseTooManyRequestsException -> EmailAuthResult.TooManyTries
@@ -142,7 +142,7 @@ internal class FirebaseAuthRepository @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "ClosetAnythingAuth"
+        const val TAG = "Auth"
     }
 }
 
