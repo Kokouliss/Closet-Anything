@@ -1,23 +1,17 @@
 package com.kokouliss.closetanything.feature.household
 
 import android.content.Intent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,83 +23,158 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import com.kokouliss.closetanything.core.domain.export.InventoryCsv
 import com.kokouliss.closetanything.core.domain.model.Household
 import com.kokouliss.closetanything.core.domain.model.InviteCode
+import com.kokouliss.closetanything.core.domain.model.Label
 import com.kokouliss.closetanything.core.domain.model.Member
 import com.kokouliss.closetanything.core.domain.model.Room
+import com.kokouliss.closetanything.core.domain.model.Season
 import com.kokouliss.closetanything.core.domain.model.Space
+import com.kokouliss.closetanything.core.domain.model.Thing
+import com.kokouliss.closetanything.core.domain.model.ThingFilter
+import com.kokouliss.closetanything.core.domain.model.ThingList
 import com.kokouliss.closetanything.core.ui.R as CoreR
 import com.kokouliss.closetanything.core.ui.component.AppIcon
 import com.kokouliss.closetanything.core.ui.component.AppIcons
 import com.kokouliss.closetanything.core.ui.component.BackButton
 import com.kokouliss.closetanything.core.ui.component.ConfirmDialog
-import com.kokouliss.closetanything.core.ui.component.EmptyState
 import com.kokouliss.closetanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.closetanything.core.ui.component.PopIn
 import com.kokouliss.closetanything.core.ui.component.TextInputDialog
 import com.kokouliss.closetanything.core.ui.component.UndoSnackbar
 import com.kokouliss.closetanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.closetanything.core.ui.component.pageWidth
+import com.kokouliss.closetanything.core.ui.component.shareFile
 import com.kokouliss.closetanything.core.ui.theme.ClosetAnythingTheme
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private enum class HouseholdDialog { None, NewRoom, Rename, Leave, Delete, ResetCode }
+private enum class HouseholdDialog { None, NewRoom, NewList, Rename, Leave, Delete, ResetCode }
+
+/** The three pages at the foot of a household. */
+internal enum class HouseholdTab(val label: Int, val icon: Int) {
+    Rooms(R.string.feature_household_tab_rooms, AppIcons.Home),
+    Things(R.string.feature_household_tab_things, AppIcons.Search),
+    Lists(R.string.feature_household_tab_lists, AppIcons.Checklist),
+}
+
+/** What the household page can ask for. One object, so the page is not handed twenty separate callbacks. */
+internal class HouseholdActions(
+    val createRoom: (String) -> Unit = {},
+    val renameRoom: (roomId: String, name: String) -> Unit = { _, _ -> },
+    val deleteRoom: (Room) -> Unit = {},
+    val createSpace: (roomId: String, name: String) -> Unit = { _, _ -> },
+    val renameHousehold: (String) -> Unit = {},
+    val createList: (name: String, thingIds: List<String>) -> Unit = { _, _ -> },
+    val addToList: (ThingList, thingIds: List<String>) -> Unit = { _, _ -> },
+    val renameList: (listId: String, name: String) -> Unit = { _, _ -> },
+    val deleteList: (ThingList) -> Unit = {},
+    val scanLabel: () -> Unit = {},
+    val export: () -> Unit = {},
+    val shareCode: (Household) -> Unit = {},
+    val resetCode: () -> Unit = {},
+    val inviteEmail: (String) -> Unit = {},
+    val cancelEmailInvite: (String) -> Unit = {},
+    val removeMember: (memberId: String) -> Unit = {},
+    val leaveHousehold: () -> Unit = {},
+    val deleteHousehold: () -> Unit = {},
+)
 
 @Composable
 internal fun HouseholdRoute(
     viewModel: HouseholdViewModel,
     onOpen: (NavKey) -> Unit,
+    onOpenSettings: () -> Unit,
     onBack: () -> Unit,
     onGone: (message: String) -> Unit,
-    notice: String?,
+    notice: Notice?,
     onNoticeShown: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
-    val snackbarHostState = remember { SnackbarHostState() }
+    val host = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val say = { message: String -> scope.launch { host.showSnackbar(message) } }
 
     if (uiState is HouseholdUiState.Gone) {
         LaunchedEffect(Unit) { onGone(resources.getString(R.string.feature_household_gone)) }
     }
-    LaunchedEffect(notice) {
-        if (notice != null) {
-            scope.launch { snackbarHostState.showSnackbar(notice) }
-            onNoticeShown()
-        }
-    }
-    UndoSnackbar(viewModel.cancelledInvites, snackbarHostState) {
-        resources.getString(R.string.feature_household_invite_cancelled, it)
-    }
+    NoticeSnackbar(notice, onNoticeShown, host, onUndo = viewModel::restore)
+    UndoSnackbar(viewModel.cancelledInvites, host) { resources.getString(R.string.feature_household_invite_cancelled, it) }
+    UndoSnackbar(viewModel.deletedRooms, host) { resources.getString(R.string.feature_household_room_deleted, it.name) }
+    UndoSnackbar(viewModel.deletedLists, host) { resources.getString(R.string.feature_household_list_deleted, it.name) }
 
-    HouseholdScreen(
-        uiState = uiState,
-        snackbarHostState = snackbarHostState,
-        onBack = onBack,
-        onOpen = onOpen,
-        onCreateRoom = viewModel::createRoom,
-        onRenameRoom = viewModel::renameRoom,
-        onDeleteRoom = viewModel::deleteRoom,
-        onCreateSpace = viewModel::createSpace,
-        onRenameHousehold = viewModel::renameHousehold,
-        onShareCode = { household ->
+    val actions = HouseholdActions(
+        createRoom = viewModel::createRoom,
+        renameRoom = viewModel::renameRoom,
+        deleteRoom = viewModel::deleteRoom,
+        createSpace = viewModel::createSpace,
+        renameHousehold = viewModel::renameHousehold,
+        createList = { name, thingIds ->
+            viewModel.createList(name, thingIds)
+            if (thingIds.isNotEmpty()) {
+                say(resources.getQuantityString(R.plurals.feature_household_added_to_list, thingIds.size, thingIds.size, name))
+            }
+        },
+        addToList = { list, thingIds ->
+            val added = viewModel.addToList(list, thingIds)
+            say(resources.getQuantityString(R.plurals.feature_household_added_to_list, added, added, list.name))
+        },
+        renameList = viewModel::renameList,
+        deleteList = viewModel::deleteList,
+        scanLabel = {
+            scanQr(context, onFailure = { say(resources.getString(R.string.feature_household_scan_failed)) }) { text ->
+                val label = text?.let(Label::fromLink)
+                if (label == null) {
+                    say(resources.getString(R.string.feature_household_scan_not_label))
+                } else {
+                    onOpen(SpaceKey(label.householdId, label.spaceId, label.boxId, fromLabel = true))
+                }
+            }
+        },
+        export = {
+            val ready = uiState as? HouseholdUiState.Ready
+            if (ready == null || ready.things.none { !it.isBox }) {
+                say(resources.getString(R.string.feature_household_export_nothing))
+            } else {
+                val csv = InventoryCsv.of(
+                    things = ready.things,
+                    rooms = ready.rooms,
+                    spaces = ready.spaces,
+                    header = resources.getStringArray(R.array.feature_household_csv_columns).toList(),
+                    memberName = { id -> ready.household.members.firstOrNull { it.id == id }?.name },
+                    seasonName = { resources.getString(it.label) },
+                )
+                scope.launch {
+                    val file = withContext(Dispatchers.IO) {
+                        File(context.cacheDir, "shared/${InventoryCsv.FILE_NAME}").apply {
+                            parentFile?.mkdirs()
+                            writeText(csv)
+                        }
+                    }
+                    shareFile(context, file, "text/csv", resources.getString(R.string.feature_household_export_csv))
+                }
+            }
+        },
+        shareCode = { household ->
             val text = resources.getString(
                 R.string.feature_household_share_text,
                 household.name,
@@ -115,43 +184,53 @@ internal fun HouseholdRoute(
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             context.startActivity(Intent.createChooser(send, null))
         },
-        onResetCode = viewModel::resetInviteCode,
-        onInviteEmail = viewModel::inviteEmail,
-        onCancelEmailInvite = viewModel::cancelEmailInvite,
-        onRemoveMember = viewModel::removeMember,
-        onLeaveHousehold = viewModel::leaveHousehold,
-        onDeleteHousehold = viewModel::deleteHousehold,
+        resetCode = viewModel::resetInviteCode,
+        inviteEmail = viewModel::inviteEmail,
+        cancelEmailInvite = viewModel::cancelEmailInvite,
+        removeMember = viewModel::removeMember,
+        leaveHousehold = viewModel::leaveHousehold,
+        deleteHousehold = viewModel::deleteHousehold,
     )
+    HouseholdScreen(uiState, host, onBack, onOpen, onOpenSettings, actions)
 }
 
+/** The name of a season on a chip, a row and in the export. */
+internal val Season.label: Int
+    get() = if (this == Season.SUMMER) R.string.feature_household_season_summer else R.string.feature_household_season_winter
+
+private val FilterSaver = listSaver<ThingFilter, Any?>(
+    save = { listOf(it.ownerId, it.season?.stored, it.lent) },
+    restore = { ThingFilter(it[0] as String?, Season.of(it[1] as String?), it[2] as Boolean) },
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HouseholdScreen(
     uiState: HouseholdUiState,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onOpen: (NavKey) -> Unit,
-    onCreateRoom: (String) -> Unit,
-    onRenameRoom: (roomId: String, name: String) -> Unit,
-    onDeleteRoom: (roomId: String) -> Unit,
-    onCreateSpace: (roomId: String, name: String) -> Unit,
-    onRenameHousehold: (String) -> Unit,
-    onShareCode: (Household) -> Unit,
-    onResetCode: () -> Unit,
-    onInviteEmail: (String) -> Unit,
-    onCancelEmailInvite: (String) -> Unit,
-    onRemoveMember: (memberId: String) -> Unit,
-    onLeaveHousehold: () -> Unit,
-    onDeleteHousehold: () -> Unit,
+    onOpenSettings: () -> Unit,
+    actions: HouseholdActions,
+    startTab: HouseholdTab = HouseholdTab.Rooms,
 ) {
+    var tab by rememberSaveable { mutableStateOf(startTab) }
     var dialog by rememberSaveable { mutableStateOf(HouseholdDialog.None) }
     var showMembers by rememberSaveable { mutableStateOf(false) }
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
-    // The room a dialog is about, one at a time.
+    // The room or list a dialog is about, one at a time.
     var newSpaceIn by rememberSaveable { mutableStateOf<String?>(null) }
-    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
-    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var renamingRoom by rememberSaveable { mutableStateOf<String?>(null) }
+    var renamingList by rememberSaveable { mutableStateOf<String?>(null) }
+    // What the Things page is narrowed to. Kept here so the line about lent things can switch it on.
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable(stateSaver = FilterSaver) { mutableStateOf(ThingFilter()) }
+    // The things waiting for "Which list?", and then for the name of a new list.
+    var forList by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    var pickingList by rememberSaveable { mutableStateOf(false) }
     val ready = uiState as? HouseholdUiState.Ready
     val closeDialog = { dialog = HouseholdDialog.None }
+    val now = remember { System.currentTimeMillis() }
 
     val title = ready?.household?.name.orEmpty()
     Scaffold(
@@ -164,25 +243,58 @@ internal fun HouseholdScreen(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
                     if (ready != null) {
-                        IconButton(onClick = { onOpen(SearchKey(ready.household.id)) }) {
-                            AppIcon(AppIcons.Search, stringResource(R.string.feature_household_search))
+                        IconButton(onClick = actions.scanLabel) {
+                            AppIcon(AppIcons.QrCodeScanner, stringResource(R.string.feature_household_scan_label))
                         }
                         IconButton(onClick = { showMembers = true }) {
                             AppIcon(AppIcons.Group, stringResource(R.string.feature_household_members))
                         }
-                        HouseholdMenu(isOwner = ready.isOwner, onSelect = { dialog = it })
+                        HouseholdMenu(
+                            isOwner = ready.isOwner,
+                            onSelect = { dialog = it },
+                            onOpenTrash = { onOpen(TrashKey(ready.household.id)) },
+                            onExport = actions.export,
+                            onOpenSettings = onOpenSettings,
+                        )
                     }
                 },
             )
         },
+        bottomBar = {
+            if (ready != null) {
+                NavigationBar {
+                    HouseholdTab.entries.forEach { entry ->
+                        NavigationBarItem(
+                            selected = tab == entry,
+                            onClick = { tab = entry },
+                            icon = { AppIcon(entry.icon, null) },
+                            label = { Text(stringResource(entry.label)) },
+                        )
+                    }
+                }
+            }
+        },
         floatingActionButton = {
-            PopIn(ready != null && ready.rooms.isNotEmpty()) {
+            // One button per page, and only once the page has something: an empty page carries its own.
+            val add = when {
+                ready == null -> null
+                tab == HouseholdTab.Rooms && ready.rooms.isNotEmpty() -> HouseholdDialog.NewRoom
+                tab == HouseholdTab.Lists && ready.lists.isNotEmpty() -> HouseholdDialog.NewList
+                else -> null
+            }
+            PopIn(add != null) {
                 ExtendedFloatingActionButton(
-                    onClick = { dialog = HouseholdDialog.NewRoom },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    onClick = { if (add != null) dialog = add },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     icon = { AppIcon(AppIcons.Add, null) },
-                    text = { Text(stringResource(R.string.feature_household_new_room)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                if (tab == HouseholdTab.Lists) R.string.feature_household_new_list else R.string.feature_household_new_room,
+                            ),
+                        )
+                    },
                 )
             }
         },
@@ -190,23 +302,44 @@ internal fun HouseholdScreen(
         Box(Modifier.fillMaxSize().padding(padding).pageWidth()) {
             LoadingCrossfade(ready == null) {
                 if (ready == null) return@LoadingCrossfade
-                if (ready.rooms.isEmpty()) {
-                    EmptyState(
-                        icon = AppIcons.Box,
-                        title = stringResource(R.string.feature_household_rooms_empty_title),
-                        body = stringResource(R.string.feature_household_rooms_empty_body),
-                    ) {
-                        Button(onClick = { dialog = HouseholdDialog.NewRoom }) {
-                            Text(stringResource(R.string.feature_household_new_room))
-                        }
-                    }
-                } else {
-                    RoomList(
+                when (tab) {
+                    HouseholdTab.Rooms -> RoomsTab(
                         state = ready,
+                        nowMillis = now,
                         onOpenSpace = { onOpen(SpaceKey(ready.household.id, it)) },
                         onAddSpace = { newSpaceIn = it },
-                        onRenameRoom = { renaming = it },
-                        onDeleteRoom = { deleting = it },
+                        onRenameRoom = { renamingRoom = it },
+                        onDeleteRoom = actions.deleteRoom,
+                        onNewRoom = { dialog = HouseholdDialog.NewRoom },
+                        onShowLent = {
+                            query = ""
+                            filter = ThingFilter(lent = true)
+                            tab = HouseholdTab.Things
+                        },
+                    )
+                    HouseholdTab.Things -> ThingsTab(
+                        state = ready,
+                        query = query,
+                        onQuery = { query = it },
+                        filter = filter,
+                        onFilter = { filter = it },
+                        onOpenThing = { thing ->
+                            onOpen(
+                                if (thing.isBox) SpaceKey(ready.household.id, thing.spaceId, thing.id) else ThingKey(ready.household.id, thing.id),
+                            )
+                        },
+                        onAddToList = {
+                            forList = it
+                            pickingList = true
+                        },
+                        onShowRooms = { tab = HouseholdTab.Rooms },
+                    )
+                    HouseholdTab.Lists -> ListsTab(
+                        state = ready,
+                        onOpenList = { onOpen(ListKey(ready.household.id, it)) },
+                        onNewList = { dialog = HouseholdDialog.NewList },
+                        onRename = { renamingList = it },
+                        onDelete = actions.deleteList,
                     )
                 }
             }
@@ -218,11 +351,26 @@ internal fun HouseholdScreen(
             state = ready,
             snackbarHostState = snackbarHostState,
             onDismiss = { showMembers = false },
-            onShareCode = { onShareCode(ready.household) },
+            onShareCode = { actions.shareCode(ready.household) },
             onResetCode = { dialog = HouseholdDialog.ResetCode },
-            onInviteEmail = onInviteEmail,
-            onCancelEmailInvite = onCancelEmailInvite,
+            onInviteEmail = actions.inviteEmail,
+            onCancelEmailInvite = actions.cancelEmailInvite,
             onRemoveMember = { memberToRemove = it },
+        )
+    }
+    val things = forList
+    if (ready != null && things != null && pickingList) {
+        ListPickerSheet(
+            lists = ready.lists,
+            onDismiss = { forList = null },
+            onPick = {
+                actions.addToList(it, things)
+                forList = null
+            },
+            onNew = {
+                pickingList = false
+                dialog = HouseholdDialog.NewList
+            },
         )
     }
 
@@ -233,11 +381,27 @@ internal fun HouseholdScreen(
             label = stringResource(R.string.feature_household_room_name),
             supportingText = stringResource(R.string.feature_household_room_name_hint),
             confirmLabel = stringResource(R.string.feature_household_create),
+            suggestions = unused(R.array.feature_household_room_suggestions, ready?.rooms.orEmpty().map { it.name }),
             onConfirm = {
-                onCreateRoom(it)
+                actions.createRoom(it)
                 closeDialog()
             },
             onDismiss = closeDialog,
+        )
+        HouseholdDialog.NewList -> TextInputDialog(
+            title = stringResource(R.string.feature_household_new_list),
+            label = stringResource(R.string.feature_household_list_name),
+            supportingText = stringResource(R.string.feature_household_list_name_hint),
+            confirmLabel = stringResource(R.string.feature_household_create),
+            onConfirm = {
+                actions.createList(it, forList.orEmpty())
+                forList = null
+                closeDialog()
+            },
+            onDismiss = {
+                forList = null
+                closeDialog()
+            },
         )
         HouseholdDialog.Rename -> TextInputDialog(
             title = stringResource(R.string.feature_household_rename_household),
@@ -245,7 +409,7 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(CoreR.string.core_ui_save),
             initialValue = ready?.household?.name.orEmpty(),
             onConfirm = {
-                onRenameHousehold(it)
+                actions.renameHousehold(it)
                 closeDialog()
             },
             onDismiss = closeDialog,
@@ -256,7 +420,7 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(R.string.feature_household_leave),
             onConfirm = {
                 closeDialog()
-                onLeaveHousehold()
+                actions.leaveHousehold()
             },
             onDismiss = closeDialog,
         )
@@ -266,7 +430,7 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(CoreR.string.core_ui_delete),
             onConfirm = {
                 closeDialog()
-                onDeleteHousehold()
+                actions.deleteHousehold()
             },
             onDismiss = closeDialog,
         )
@@ -276,7 +440,7 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(R.string.feature_household_reset_code),
             onConfirm = {
                 closeDialog()
-                onResetCode()
+                actions.resetCode()
             },
             onDismiss = closeDialog,
         )
@@ -289,14 +453,18 @@ internal fun HouseholdScreen(
             label = stringResource(R.string.feature_household_space_name),
             supportingText = stringResource(R.string.feature_household_space_name_hint),
             confirmLabel = stringResource(R.string.feature_household_create),
+            suggestions = unused(
+                R.array.feature_household_space_suggestions,
+                ready.spaces.filter { it.roomId == roomForNewSpace.id }.map { it.name },
+            ),
             onConfirm = {
-                onCreateSpace(roomForNewSpace.id, it)
+                actions.createSpace(roomForNewSpace.id, it)
                 newSpaceIn = null
             },
             onDismiss = { newSpaceIn = null },
         )
     }
-    val roomToRename = ready?.rooms?.firstOrNull { it.id == renaming }
+    val roomToRename = ready?.rooms?.firstOrNull { it.id == renamingRoom }
     if (roomToRename != null) {
         TextInputDialog(
             title = stringResource(R.string.feature_household_rename_room),
@@ -304,23 +472,24 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(CoreR.string.core_ui_save),
             initialValue = roomToRename.name,
             onConfirm = {
-                onRenameRoom(roomToRename.id, it)
-                renaming = null
+                actions.renameRoom(roomToRename.id, it)
+                renamingRoom = null
             },
-            onDismiss = { renaming = null },
+            onDismiss = { renamingRoom = null },
         )
     }
-    val roomToDelete = ready?.rooms?.firstOrNull { it.id == deleting }
-    if (roomToDelete != null) {
-        ConfirmDialog(
-            title = stringResource(R.string.feature_household_delete_room_title, roomToDelete.name),
-            text = stringResource(R.string.feature_household_delete_room_text),
-            confirmLabel = stringResource(CoreR.string.core_ui_delete),
+    val listToRename = ready?.lists?.firstOrNull { it.id == renamingList }
+    if (listToRename != null) {
+        TextInputDialog(
+            title = stringResource(R.string.feature_household_rename_list),
+            label = stringResource(R.string.feature_household_list_name),
+            confirmLabel = stringResource(CoreR.string.core_ui_save),
+            initialValue = listToRename.name,
             onConfirm = {
-                deleting = null
-                onDeleteRoom(roomToDelete.id)
+                actions.renameList(listToRename.id, it)
+                renamingList = null
             },
-            onDismiss = { deleting = null },
+            onDismiss = { renamingList = null },
         )
     }
 
@@ -332,160 +501,144 @@ internal fun HouseholdScreen(
             confirmLabel = stringResource(R.string.feature_household_remove),
             onConfirm = {
                 memberToRemove = null
-                onRemoveMember(removing.id)
+                actions.removeMember(removing.id)
             },
             onDismiss = { memberToRemove = null },
         )
     }
 }
 
-/** The rooms, each followed by its spaces. */
+/** The one-tap names of [array] that are not taken yet. */
 @Composable
-private fun RoomList(
-    state: HouseholdUiState.Ready,
-    onOpenSpace: (spaceId: String) -> Unit,
-    onAddSpace: (roomId: String) -> Unit,
-    onRenameRoom: (roomId: String) -> Unit,
-    onDeleteRoom: (roomId: String) -> Unit,
+private fun unused(array: Int, taken: List<String>): List<String> =
+    LocalResources.current.getStringArray(array).filter { name -> taken.none { it.equals(name, ignoreCase = true) } }
+
+@Composable
+private fun HouseholdMenu(
+    isOwner: Boolean,
+    onSelect: (HouseholdDialog) -> Unit,
+    onOpenTrash: () -> Unit,
+    onExport: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
-    LazyColumn(
-        // Bottom room so the last row is not hidden behind the floating button.
-        contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
-    ) {
-        state.rooms.forEach { room ->
-            item(key = "room-${room.id}") {
-                RoomHeader(
-                    room = room,
-                    onAddSpace = { onAddSpace(room.id) },
-                    onRename = { onRenameRoom(room.id) },
-                    onDelete = { onDeleteRoom(room.id) },
-                    modifier = Modifier.animateItem(),
-                )
-            }
-            val spaces = state.spaces.filter { it.roomId == room.id }
-            if (spaces.isEmpty()) {
-                item(key = "empty-${room.id}") {
-                    Hint(stringResource(R.string.feature_household_spaces_empty), Modifier.animateItem().padding(horizontal = 16.dp, vertical = 8.dp))
-                }
-            }
-            items(spaces, key = { it.id }) { space ->
-                val count = state.thingCounts[space.id] ?: 0
-                ListItem(
-                    headlineContent = { Text(space.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = if (count == 0) {
-                        null
-                    } else {
-                        { Text(pluralStringResource(R.plurals.feature_household_thing_count, count, count)) }
-                    },
-                    modifier = Modifier.animateItem().clickable(role = Role.Button) { onOpenSpace(space.id) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RoomHeader(room: Room, onAddSpace: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        SectionTitle(room.name, Modifier.weight(1f))
-        IconButton(onClick = onAddSpace) {
-            AppIcon(AppIcons.Add, stringResource(R.string.feature_household_new_space_in, room.name))
-        }
-        Box {
-            IconButton(onClick = { expanded = true }) {
-                AppIcon(AppIcons.MoreVert, stringResource(R.string.feature_household_room_options, room.name))
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.feature_household_rename_room)) },
-                    leadingIcon = { AppIcon(AppIcons.Edit, null) },
-                    onClick = {
-                        expanded = false
-                        onRename()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.feature_household_delete_room)) },
-                    leadingIcon = { AppIcon(AppIcons.Delete, null) },
-                    colors = destructiveMenuItemColors(),
-                    onClick = {
-                        expanded = false
-                        onDelete()
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HouseholdMenu(isOwner: Boolean, onSelect: (HouseholdDialog) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val select = { target: HouseholdDialog ->
+    val close = { action: () -> Unit ->
         expanded = false
-        onSelect(target)
+        action()
     }
     Box {
         IconButton(onClick = { expanded = true }) {
             AppIcon(AppIcons.MoreVert, stringResource(CoreR.string.core_ui_more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_household_trash)) },
+                leadingIcon = { AppIcon(AppIcons.Delete, null) },
+                onClick = { close(onOpenTrash) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_household_export_csv)) },
+                leadingIcon = { AppIcon(AppIcons.Download, null) },
+                onClick = { close(onExport) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_household_settings)) },
+                leadingIcon = { AppIcon(AppIcons.Settings, null) },
+                onClick = { close(onOpenSettings) },
+            )
             if (isOwner) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_household_rename_household)) },
                     leadingIcon = { AppIcon(AppIcons.Edit, null) },
-                    onClick = { select(HouseholdDialog.Rename) },
+                    onClick = { close { onSelect(HouseholdDialog.Rename) } },
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_household_delete_household)) },
-                    leadingIcon = { AppIcon(AppIcons.Delete, null) },
+                    leadingIcon = { AppIcon(AppIcons.DeleteSweep, null) },
                     colors = destructiveMenuItemColors(),
-                    onClick = { select(HouseholdDialog.Delete) },
+                    onClick = { close { onSelect(HouseholdDialog.Delete) } },
                 )
             } else {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_household_leave_household)) },
                     leadingIcon = { AppIcon(AppIcons.Logout, null) },
-                    onClick = { select(HouseholdDialog.Leave) },
+                    onClick = { close { onSelect(HouseholdDialog.Leave) } },
                 )
             }
         }
     }
 }
 
+/** Sample data for the previews and the drawn screens. */
+internal fun sampleHousehold(): HouseholdUiState.Ready {
+    val day = 24 * 60 * 60 * 1000L
+    val now = System.currentTimeMillis()
+    fun thing(id: String, name: String, space: String, room: String = "r1") =
+        Thing(id, name, room, space, null, false, null, 1, emptyList(), null, "Panos", 0)
+    return HouseholdUiState.Ready(
+        household = Household("h1", "Home", "u1", "ABCD2345", listOf(Member("u1", "Panos", 0), Member("u2", "Maria", 1)), emptyList()),
+        rooms = listOf(Room("r1", "Bedroom"), Room("r2", "Storage")),
+        spaces = listOf(
+            Space("s1", "r1", "Wardrobe"),
+            Space("s2", "r1", "Chest of drawers"),
+            Space("s3", "r1", "Under the bed"),
+            Space("s4", "r2", "Top shelf"),
+            Space("s5", "r2", "Toolbox"),
+        ),
+        things = listOf(
+            thing("t1", "Ski jacket", "s1").copy(ownerId = "u1", season = Season.WINTER, note = "Size L, the red one"),
+            thing("t2", "Wool socks", "s2").copy(quantity = 6, season = Season.WINTER, tags = listOf("ski")),
+            thing("t3", "Beach towels", "s3").copy(quantity = 4, season = Season.SUMMER),
+            thing("t4", "Sun hat", "s1").copy(ownerId = "u2", season = Season.SUMMER),
+            thing("b1", "Christmas box", "s4", "r2").copy(isBox = true),
+            thing("t5", "Tree lights", "s4", "r2").copy(boxId = "b1", tags = listOf("christmas")),
+            thing("t6", "Drill", "s5", "r2").copy(lentTo = "Nikos", lentAtMillis = now - 41 * day),
+            thing("t7", "Tent", "s4", "r2").copy(tags = listOf("camping")),
+        ),
+        lists = listOf(
+            ThingList("l1", "Ski trip", listOf("t1", "t2", "t7"), setOf("t1"), "Panos", 0),
+            ThingList("l2", "Winter swap", listOf("t3", "t4"), emptySet(), "Maria", 0),
+        ),
+        trashCount = 1,
+        currentUserId = "u1",
+    )
+}
+
 @PreviewLightDark
+@Preview(locale = "el")
 @Composable
 private fun HouseholdScreenPreview() {
-    val home = Household("1", "Home", "u1", "ABCD2345", listOf(Member("u1", "Panos"), Member("u2", "Maria")), emptyList())
+    ClosetAnythingTheme {
+        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions())
+    }
+}
+
+@PreviewLightDark
+@Preview(locale = "el")
+@Composable
+private fun HouseholdThingsPreview() {
+    ClosetAnythingTheme {
+        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Things)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HouseholdListsPreview() {
+    ClosetAnythingTheme {
+        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Lists)
+    }
+}
+
+@PreviewLightDark
+@Preview(locale = "el")
+@Composable
+private fun HouseholdEmptyPreview() {
+    val home = sampleHousehold()
     ClosetAnythingTheme {
         HouseholdScreen(
-            uiState = HouseholdUiState.Ready(
-                household = home,
-                rooms = listOf(Room("r1", "My room"), Room("r2", "Storage")),
-                spaces = listOf(Space("s1", "r1", "Under the bed"), Space("s2", "r1", "Wardrobe")),
-                thingCounts = mapOf("s1" to 3),
-                currentUserId = "u1",
-            ),
-            snackbarHostState = SnackbarHostState(),
-            onBack = {},
-            onOpen = {},
-            onCreateRoom = {},
-            onRenameRoom = { _, _ -> },
-            onDeleteRoom = {},
-            onCreateSpace = { _, _ -> },
-            onRenameHousehold = {},
-            onShareCode = {},
-            onResetCode = {},
-            onInviteEmail = {},
-            onCancelEmailInvite = {},
-            onRemoveMember = {},
-            onLeaveHousehold = {},
-            onDeleteHousehold = {},
+            home.copy(rooms = emptyList(), spaces = emptyList(), things = emptyList(), lists = emptyList(), trashCount = 0),
+            SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(),
         )
     }
 }

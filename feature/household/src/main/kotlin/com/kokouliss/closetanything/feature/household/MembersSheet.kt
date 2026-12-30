@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,8 +54,10 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.kokouliss.closetanything.core.domain.model.InviteCode
 import com.kokouliss.closetanything.core.domain.model.Member
 import com.kokouliss.closetanything.core.domain.model.normalizeEmail
+import com.kokouliss.closetanything.core.ui.component.AppButton
 import com.kokouliss.closetanything.core.ui.component.AppIcon
 import com.kokouliss.closetanything.core.ui.component.AppIcons
+import com.kokouliss.closetanything.core.ui.component.PieceMark
 import com.kokouliss.closetanything.core.ui.component.InitialAvatar
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -96,10 +97,14 @@ internal fun MembersSheet(
                     )
                 }
                 Hint(stringResource(R.string.feature_household_qr_hint))
-                QrCode(InviteCode.link(household.inviteCode), Modifier.size(200.dp).align(Alignment.CenterHorizontally))
+                QrCode(
+                    InviteCode.link(household.inviteCode),
+                    stringResource(R.string.feature_household_qr_description),
+                    Modifier.size(200.dp).align(Alignment.CenterHorizontally),
+                )
                 // Wraps, so both buttons fit at a large font.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = onShareCode) {
+                    AppButton(onClick = onShareCode) {
                         AppIcon(AppIcons.Share, null, Modifier.padding(end = 8.dp))
                         Text(stringResource(R.string.feature_household_share_code))
                     }
@@ -149,10 +154,9 @@ internal fun MembersSheet(
 
 /** Black on white whatever the theme, because that is what cameras read best. */
 @Composable
-private fun QrCode(content: String, modifier: Modifier = Modifier) {
+internal fun QrCode(content: String, description: String, modifier: Modifier = Modifier) {
     // Size 0 asks for the smallest code: one cell per module plus the quiet border.
     val matrix = remember(content) { QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0) }
-    val description = stringResource(R.string.feature_household_qr_description)
     Canvas(modifier.background(Color.White).semantics { contentDescription = description }) {
         val cell = size.minDimension / matrix.width
         for (x in 0 until matrix.width) {
@@ -219,6 +223,8 @@ private fun MemberRow(member: Member, isYou: Boolean, isHouseholdOwner: Boolean,
             )
             if (isHouseholdOwner) Hint(stringResource(R.string.feature_household_owner))
         }
+        // The same mark stands on the rows of this member's things.
+        PieceMark(member.piece, Modifier.padding(end = 4.dp))
         if (onRemove != null) {
             IconButton(onClick = onRemove) {
                 AppIcon(AppIcons.Close, stringResource(R.string.feature_household_remove_member, member.name))

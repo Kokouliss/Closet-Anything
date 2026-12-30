@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.app.android.feature)
+    alias(libs.plugins.app.android.screenshots)
     alias(libs.plugins.kotlin.serialization)
 }
 

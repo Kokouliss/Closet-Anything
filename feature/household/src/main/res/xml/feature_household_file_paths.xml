@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The folders the app hands files from, through its one FileProvider (see this module's manifest). -->
 <paths>
+    <!-- A new photo, written here by the camera app. -->
     <cache-path name="photos" path="photos/" />
+    <!-- An exported CSV or a page of labels, before it goes to the app the person picks. -->
+    <cache-path name="shared" path="shared/" />
+    <!-- The log file (AppLog in core/data), shared from Settings > Logs. The second entry is for a phone without shared storage. -->
+    <external-files-path name="logs" path="logs/" />
+    <files-path name="internal_logs" path="logs/" />
 </paths>

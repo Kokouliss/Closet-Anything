@@ -1,5 +1,6 @@
 package com.kokouliss.closetanything.feature.household
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,14 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -23,66 +27,104 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import com.kokouliss.closetanything.core.domain.model.Member
 import com.kokouliss.closetanything.core.domain.model.Room
 import com.kokouliss.closetanything.core.domain.model.Space
 import com.kokouliss.closetanything.core.domain.model.Thing
 import com.kokouliss.closetanything.core.ui.R as CoreR
+import com.kokouliss.closetanything.core.ui.component.AppButton
 import com.kokouliss.closetanything.core.ui.component.AppIcon
 import com.kokouliss.closetanything.core.ui.component.AppIcons
 import com.kokouliss.closetanything.core.ui.component.BackButton
 import com.kokouliss.closetanything.core.ui.component.ConfirmDialog
 import com.kokouliss.closetanything.core.ui.component.EmptyState
 import com.kokouliss.closetanything.core.ui.component.LoadingCrossfade
+import com.kokouliss.closetanything.core.ui.component.PieceMark
 import com.kokouliss.closetanything.core.ui.component.PopIn
 import com.kokouliss.closetanything.core.ui.component.TextInputDialog
 import com.kokouliss.closetanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.closetanything.core.ui.component.pageWidth
 import com.kokouliss.closetanything.core.ui.theme.ClosetAnythingTheme
+import kotlinx.coroutines.launch
 
 private enum class SpaceDialog { None, Rename, Delete }
 
 @Composable
-internal fun SpaceRoute(viewModel: SpaceViewModel, onOpen: (NavKey) -> Unit, onBack: () -> Unit) {
+internal fun SpaceRoute(
+    viewModel: SpaceViewModel,
+    /** A scanned label opened this page. If nothing is there, the page below says so. */
+    fromLabel: Boolean,
+    onOpen: (NavKey) -> Unit,
+    onBack: () -> Unit,
+    onGone: (message: String) -> Unit,
+    notice: Notice?,
+    onNoticeShown: () -> Unit,
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    if (uiState is SpaceUiState.Gone) {
-        LaunchedEffect(Unit) { onBack() }
+    val resources = LocalResources.current
+    val host = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var seen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uiState) {
+        when (uiState) {
+            is SpaceUiState.Ready -> seen = true
+            SpaceUiState.Gone ->
+                if (fromLabel && !seen) onGone(resources.getString(R.string.feature_household_label_unknown)) else onBack()
+            SpaceUiState.Loading -> Unit
+        }
     }
+    NoticeSnackbar(notice, onNoticeShown, host, onUndo = viewModel::restore)
     SpaceScreen(
         uiState = uiState,
+        snackbarHostState = host,
         onBack = onBack,
         onOpen = onOpen,
         onRenameSpace = viewModel::renameSpace,
-        onDeleteSpace = viewModel::deleteSpace,
+        onDeleteSpace = { name ->
+            scope.launch {
+                viewModel.deleteSpace()
+                onGone(resources.getString(R.string.feature_household_space_deleted, name))
+            }
+        },
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SpaceScreen(
     uiState: SpaceUiState,
+    snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onOpen: (NavKey) -> Unit,
     onRenameSpace: (String) -> Unit,
-    onDeleteSpace: () -> Unit,
+    onDeleteSpace: (name: String) -> Unit,
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
+    var showLabel by rememberSaveable { mutableStateOf(false) }
     val ready = uiState as? SpaceUiState.Ready
     val closeDialog = { dialog = SpaceDialog.None }
     val title = ready?.title.orEmpty()
 
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -93,14 +135,18 @@ internal fun SpaceScreen(
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    val box = ready?.box
-                    when {
-                        ready == null -> Unit
+                    if (ready == null) return@TopAppBar
+                    IconButton(onClick = { showLabel = true }) {
+                        AppIcon(AppIcons.Label, stringResource(R.string.feature_household_label))
+                    }
+                    val box = ready.box
+                    if (box != null) {
                         // A box is a thing: its name, photo, place and deletion are edited like any other.
-                        box != null -> IconButton(onClick = { onOpen(ThingKey(ready.householdId, thingId = box.id)) }) {
-                            AppIcon(AppIcons.Edit, stringResource(R.string.feature_household_edit_box))
+                        IconButton(onClick = { onOpen(ThingKey(ready.householdId, thingId = box.id)) }) {
+                            AppIcon(AppIcons.Edit, stringResource(CoreR.string.core_ui_edit))
                         }
-                        else -> SpaceMenu(onSelect = { dialog = it })
+                    } else {
+                        SpaceMenu(onSelect = { dialog = it })
                     }
                 },
             )
@@ -109,8 +155,8 @@ internal fun SpaceScreen(
             PopIn(ready != null && ready.things.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = { ready?.let { onOpen(ThingKey(it.householdId, spaceId = it.space.id, boxId = it.box?.id)) } },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     icon = { AppIcon(AppIcons.Add, null) },
                     text = { Text(stringResource(R.string.feature_household_add_thing)) },
                 )
@@ -122,30 +168,33 @@ internal fun SpaceScreen(
                 if (ready == null) return@LoadingCrossfade
                 if (ready.things.isEmpty()) {
                     EmptyState(
-                        icon = if (ready.box != null) AppIcons.Box else AppIcons.Image,
                         title = stringResource(R.string.feature_household_things_empty_title),
                         body = stringResource(
                             if (ready.box != null) R.string.feature_household_box_empty_body else R.string.feature_household_things_empty_body,
                         ),
                     ) {
-                        Button(onClick = { onOpen(ThingKey(ready.householdId, spaceId = ready.space.id, boxId = ready.box?.id)) }) {
+                        AppButton(onClick = { onOpen(ThingKey(ready.householdId, spaceId = ready.space.id, boxId = ready.box?.id)) }) {
                             Text(stringResource(R.string.feature_household_add_thing))
                         }
                     }
                 } else {
                     LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp)) {
                         items(ready.things, key = { it.id }) { thing ->
-                            ThingRow(
-                                thing = thing,
-                                modifier = Modifier.animateItem(),
-                                onClick = {
-                                    if (thing.isBox) {
-                                        onOpen(SpaceKey(ready.householdId, ready.space.id, boxId = thing.id))
-                                    } else {
-                                        onOpen(ThingKey(ready.householdId, thingId = thing.id))
-                                    }
-                                },
-                            )
+                            if (thing.isBox) {
+                                BoxCard(
+                                    box = thing,
+                                    count = ready.boxCounts[thing.id] ?: 0,
+                                    onClick = { onOpen(SpaceKey(ready.householdId, ready.space.id, boxId = thing.id)) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            } else {
+                                ThingRow(
+                                    thing = thing,
+                                    onClick = { onOpen(ThingKey(ready.householdId, thingId = thing.id)) },
+                                    modifier = Modifier.animateItem(),
+                                    owner = ready.members.firstOrNull { it.id == thing.ownerId },
+                                )
+                            }
                         }
                     }
                 }
@@ -153,6 +202,9 @@ internal fun SpaceScreen(
         }
     }
 
+    if (ready != null && showLabel) {
+        LabelSheet(name = ready.title, path = ready.path, link = ready.label.toLink(), onDismiss = { showLabel = false })
+    }
     when (dialog) {
         SpaceDialog.None -> Unit
         SpaceDialog.Rename -> TextInputDialog(
@@ -166,23 +218,37 @@ internal fun SpaceScreen(
             },
             onDismiss = closeDialog,
         )
+        // The space itself does not come back, so this one asks first. Its things wait in the trash.
         SpaceDialog.Delete -> ConfirmDialog(
             title = stringResource(R.string.feature_household_delete_space),
             text = stringResource(R.string.feature_household_delete_space_text),
             confirmLabel = stringResource(CoreR.string.core_ui_delete),
             onConfirm = {
                 closeDialog()
-                onDeleteSpace()
+                onDeleteSpace(ready?.space?.name.orEmpty())
             },
             onDismiss = closeDialog,
         )
     }
 }
 
-/** A thing as one row: its photo or icon, its name with the quantity, and its note or tags. */
+/**
+ * A thing as one row: its photo or icon, its name with the quantity, then who has it, its note or
+ * its tags. [owner] puts that member's piece at the end of the row.
+ */
 @Composable
-internal fun ThingRow(thing: Thing, onClick: () -> Unit, modifier: Modifier = Modifier, supporting: String? = null) {
-    val details = supporting ?: thing.note?.takeIf { it.isNotBlank() } ?: thing.tags.takeIf { it.isNotEmpty() }?.joinToString(", ")
+internal fun ThingRow(
+    thing: Thing,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    owner: Member? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val details = supporting
+        ?: thing.lentTo?.let { stringResource(R.string.feature_household_with, it) }
+        ?: thing.note?.takeIf { it.isNotBlank() }
+        ?: thing.tags.takeIf { it.isNotEmpty() }?.joinToString(", ")
     ListItem(
         leadingContent = { Thumbnail(thing) },
         headlineContent = {
@@ -192,9 +258,30 @@ internal fun ThingRow(thing: Thing, onClick: () -> Unit, modifier: Modifier = Mo
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        supportingContent = details?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        supportingContent = details?.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        trailingContent = trailing ?: owner?.let { { Box(Modifier.semantics { contentDescription = it.name }) { PieceMark(it.piece) } } },
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
     )
+}
+
+/** A box in a space, drawn as the card on its lid: its name and how much is inside. */
+@Composable
+private fun BoxCard(box: Thing, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        ListItem(
+            leadingContent = { Thumbnail(box) },
+            headlineContent = { Text(box.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            supportingContent = {
+                Text(if (count == 0) stringResource(R.string.feature_household_box_empty) else pluralStringResource(R.plurals.feature_household_thing_count, count, count))
+            },
+            trailingContent = { AppIcon(AppIcons.ChevronRight, null) },
+        )
+    }
 }
 
 @Composable
@@ -224,26 +311,27 @@ private fun SpaceMenu(onSelect: (SpaceDialog) -> Unit) {
     }
 }
 
+/** Sample data for the previews and the drawn screens. */
+internal fun sampleSpace(): SpaceUiState.Ready {
+    val home = sampleHousehold()
+    val space = home.spaces.first { it.id == "s4" }
+    return SpaceUiState.Ready(
+        householdId = home.household.id,
+        room = home.rooms.first { it.id == space.roomId },
+        space = space,
+        box = null,
+        things = home.things.filter { it.spaceId == space.id && it.boxId == null } +
+            Thing("t8", "Sleeping bags", "r2", "s4", null, false, "The two green ones", 2, listOf("camping"), null, "Maria", 0, ownerId = "u2"),
+        boxCounts = mapOf("b1" to 1),
+        members = home.household.members,
+    )
+}
+
 @PreviewLightDark
+@Preview(locale = "el")
 @Composable
 private fun SpaceScreenPreview() {
     ClosetAnythingTheme {
-        SpaceScreen(
-            uiState = SpaceUiState.Ready(
-                householdId = "h1",
-                room = Room("r1", "My room"),
-                space = Space("s1", "r1", "Under the bed"),
-                box = null,
-                things = listOf(
-                    Thing("b1", "Jewellery box", "r1", "s1", null, true, null, 1, emptyList(), null, "Panos", 0),
-                    Thing("t1", "Nike shoes", "r1", "s1", null, false, "Size 42, the black ones", 1, emptyList(), null, "Panos", 0),
-                    Thing("t2", "Wool socks", "r1", "s1", null, false, null, 6, listOf("winter"), null, "Maria", 0),
-                ),
-            ),
-            onBack = {},
-            onOpen = {},
-            onRenameSpace = {},
-            onDeleteSpace = {},
-        )
+        SpaceScreen(sampleSpace(), SnackbarHostState(), onBack = {}, onOpen = {}, onRenameSpace = {}, onDeleteSpace = {})
     }
 }
