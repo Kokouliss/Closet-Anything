@@ -57,6 +57,9 @@ jobs:
           name: closet-anything-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+          # Only the release job below needs this copy. Kept for the default 90 days, such copies
+          # fill the account's artifact storage, and then no build can upload at all.
+          retention-days: 1
 
   # The Firestore rules decide who may read and write what, so they are tested on the emulator too.
   rules:
