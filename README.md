@@ -26,6 +26,15 @@ The app stores everything in a Firebase project that you own. The free Spark pla
 2. Go to **Build > Authentication > Sign-in method** and enable **Google**. Pick a support email when asked. Then press **Add new provider** and enable **Email/Password** (leave "Email link" off). The emails Firebase sends sign with the project's public-facing name, which you set under **Project settings > General**.
 3. Go to **Build > Firestore Database** and create a database in **production mode**. Choose a location close to you, for example `eur3 (Europe)`. The location cannot be changed later.
 4. In Firestore, open the **Rules** tab, replace the text with the contents of `firebase/firestore.rules`, and press **Publish**. Without this step the app cannot read or write anything. Repeat this step whenever `firebase/firestore.rules` changes.
+
+   From a terminal it is one command instead. Install the Firebase tools once (`npm install -g firebase-tools`, then `firebase login`), and then:
+
+   ```
+   cd firebase
+   firebase deploy
+   ```
+
+   This publishes the rules and the indexes to the project named in `firebase/.firebaserc`. If your project id is not `closet-anything`, change it there first.
 5. Go to **Project settings > Your apps**, add an **Android app**, and enter:
    - Package name: `com.closetanything.app`. This is the app's id. The code's own packages begin with `com.kokouliss.closetanything`, which Firebase and Google Play never see.
    - SHA-1: `5E:BF:9C:15:BD:EF:A2:D2:88:F0:B2:39:01:8C:A5:5A:48:5E:2A:E8`. The console calls this field optional, but Google sign-in does not work without it. To add it later, open **Project settings > Your apps**, pick the Android app and press **Add fingerprint**.
