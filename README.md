@@ -4,12 +4,19 @@ Where everything is. An Android app for a household (one person, a family or roo
 
 ## What it does today
 
-- **Households.** A household is a home and the people in it. Create one for yourself, or share it: every household has an invite code to type, a QR code to scan from the app, and a link to send. A Google account can also be invited by email address and sees the invitation when it signs in. The owner can remove members and make a new code.
-- **Rooms and spaces.** Each household has rooms (My room, Hall, Storage), and each room has the spaces where things are kept (Wardrobe, Top shelf, Under the bed).
-- **Things and boxes.** A space holds things: a name, a photo taken with the camera or picked from the gallery, a note, how many, and tags. A thing can be a box, which holds more things. Things move between spaces and in and out of boxes; a box takes its contents along.
-- **Search.** Finds things by name, note or tag across the household, whatever the accents and capitals, and shows where each one is: room › space › box.
-- **Sign-in** with Google, or with an email and password (with a new-password link and an email to confirm the address). The data follows the account, so a new phone shows the same things. Everything works offline and syncs later.
-- **Settings:** your name, light or dark, English or Greek (following the phone until one is chosen), sign out, and **Delete account**, which the Play Store requires of apps with accounts.
+- **The home as chests of drawers.** Each room is a chest and each space in it (Wardrobe, Top shelf, Under the bed) is a drawer front. Three tabs sit at the foot of the first page: Rooms, Things and Lists.
+- **Things and boxes.** A thing has a name, a photo from the camera or the gallery, a note, how many, tags, whose it is and its season. A thing can be a box, which holds more things; move the box and its contents move along. "Save and add another" keeps the form open for the next thing in the same space.
+- **Where is my…?** The Things tab searches names, notes and tags, whatever the accents and capitals, says which of them matched, and shows where each thing is: room › space › box. Filters narrow it by person, by season and to what is lent out.
+- **Lend.** Type who has it. Lent out shows everything that is away and for how long, and the first page says when something has been away for over a month. "It's back" ends it.
+- **Lists.** A list gathers things for a trip, a change of season or a clear-out, and walks the house room by room. Tick each thing as you take it; the list can be shared as text. Filter Things (for example by Winter) and add everything shown to a list in one tap.
+- **Labels.** A space or a box has a label with a QR code, to print or share. Scan a label from the first page and the app opens what is inside, without opening the box.
+- **Nothing is lost.** Every delete offers Undo. Deleted things wait in the Trash for 30 days, and so do the things of a deleted room or space.
+- **Export.** Everything as a CSV file (`closet-anything-v1.csv`), for an insurance list or a spreadsheet.
+- **Households.** A household is a home and the people in it. Create one for yourself, or share it by invite code, QR code, link or email. Each member gets one of the six AnyKind shapes as their mark. The owner can remove members and make a new code.
+- **Sign-in** with Google, or with an email and password. The data follows the account, so a new phone shows the same things. Everything works offline and syncs later.
+- **Settings** in the family's order: your name, light or dark, English or Greek, Help, What's new, Write to us, Share the app, Logs (a file of what the app did, with no keys, passwords or emails, to share when something goes wrong), sign out and **Delete account**.
+
+`PRODUCT.md` says who the app is for and what was left out, and `DESIGN.md` gives its look and its rules.
 
 ## Set up Firebase (once, about ten minutes)
 
@@ -62,13 +69,22 @@ A build without `app/google-services.json` still works, but only shows a "Setup 
 ./gradlew test
 ```
 
-The unit tests cover search and locations, the palette's contrast, the photo sizing and the sign-in error handling.
+The unit tests cover search and filters, lists, labels, the trash, the CSV export, the palette's contrast, the log, the photo sizing, the sign-in error handling, and that English and Greek hold the same texts.
+
+Every screen is also drawn to a picture, in light, dark and Greek, and the pictures are kept in `feature/*/src/test/screenshots`. They are drawings of the real screens with sample data, made without a phone:
+
+```
+./gradlew verifyRoborazziDebug   # compare the screens with their pictures
+./gradlew recordRoborazziDebug   # draw the pictures again after a change that is meant to be seen
+```
 
 The Firestore security rules have their own tests, which run against the local Firestore emulator (Node 20 and Java 21 or newer):
 
 ```
 cd firebase && npm install && npm test
 ```
+
+Every pull request runs all of these, and lint.
 
 ## How it is built
 
@@ -77,19 +93,24 @@ Kotlin and Jetpack Compose, with Hilt, Navigation 3 and Firebase (Auth and Fires
 | Module | What it holds |
 | --- | --- |
 | `app` | Start-up, sign-in gate, navigation |
-| `feature/auth` | Sign-in screen (Google, email and password) and Settings |
-| `feature/household` | Households and invites, rooms and spaces, things and boxes, photos, search |
+| `feature/auth` | Sign-in screen (Google, email and password), Settings, Help, What's new and Logs |
+| `feature/household` | Households and invites, rooms and spaces, things and boxes, photos, search, lists, labels, trash |
 | `core/domain` | Models and repository interfaces, plain Kotlin |
 | `core/data` | Firebase implementations of the repositories, photo compression |
 | `core/ui` | Theme, icons and shared components |
 | `build-logic` | Gradle convention plugins |
 | `firebase` | Firestore security rules and their tests |
 
-The look: the AnyKind family's ink and paper neutrals, with the teal of the logo's triangle as the lead colour. The colours live in `core/ui/.../theme/Color.kt`, and a unit test checks every text and background pair for contrast (WCAG AA).
+The look: the AnyKind family's ink and paper neutrals, with the green of the app's own piece (the triangle, `#5E7A33`) as the lead colour, Literata for headings and Inter for text. The colours live in `core/domain/.../design/Palette.kt`, and a unit test checks every text and background pair for contrast (WCAG AA). Whatever the app decides (what matches a search, what is lent too long, how a list walks the house) is a plain function in `core/domain` with a unit test.
 
 ## Known limits
 
+- Nothing in this version has been tried on a phone yet: the camera, the label scanner, printing, Google sign-in and sync between two phones.
 - Photos are stored inside Firestore, shrunk to at most 1280 pixels, so the project needs no billing account. Move them to Firebase Storage if full-size photos are wanted.
-- Deleting a room, a space, a box or a household deletes what is inside it from the phone that asks, so a phone that is offline only deletes what it has in its cache. A Cloud Function (which needs a billing account) would finish the job on the server.
+- Deleting a household deletes what is inside it from the phone that asks, so a phone that is offline only deletes what it has in its cache. A Cloud Function (which needs a billing account) would finish the job on the server. The same holds for emptying the Trash after 30 days: a phone does it when it opens the household.
+- A thing lent long ago shows on the first page; there is no notification for it.
+- A list holds 300 things at most.
 - A box cannot be put inside another box.
+- A label opens the app only when it is scanned from inside the app, or on a phone that has the app installed (the link starts with `closetanything://`).
 - Invite links open in the browser until the hosting site described above is deployed; the code and the in-app QR scan work without it.
+- Settings has no privacy page yet: the row appears once the page exists on anykind-apps.com and its address is set in the app.
