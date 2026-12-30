@@ -22,6 +22,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.kotlin.composeGradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.roborazzi.gradlePlugin)
 }
 
 gradlePlugin {
@@ -49,6 +50,10 @@ gradlePlugin {
         register("androidLint") {
             id = "app.android.lint"
             implementationClass = "AndroidLintConventionPlugin"
+        }
+        register("androidScreenshots") {
+            id = "app.android.screenshots"
+            implementationClass = "AndroidScreenshotsConventionPlugin"
         }
         register("hilt") {
             id = "app.hilt"

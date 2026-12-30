@@ -14,13 +14,13 @@ interface PlaceRepository {
 
     suspend fun renameRoom(householdId: String, roomId: String, name: String)
 
-    /** Also deletes the spaces in the room and the things in them. */
+    /** Also deletes the spaces in the room. The things in them go to the trash. */
     suspend fun deleteRoom(householdId: String, roomId: String)
 
     suspend fun createSpace(householdId: String, roomId: String, name: String)
 
     suspend fun renameSpace(householdId: String, spaceId: String, name: String)
 
-    /** Also deletes the things in the space. */
+    /** The things in the space go to the trash. */
     suspend fun deleteSpace(householdId: String, spaceId: String)
 }

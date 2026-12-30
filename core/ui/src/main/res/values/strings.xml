@@ -3,6 +3,8 @@
     <string name="core_ui_back">Back</string>
     <string name="core_ui_cancel">Cancel</string>
     <string name="core_ui_save">Save</string>
+    <string name="core_ui_close">Close</string>
+    <string name="core_ui_edit">Edit</string>
     <string name="core_ui_delete">Delete</string>
     <string name="core_ui_more_options">More options</string>
     <string name="core_ui_loading">Loading</string>

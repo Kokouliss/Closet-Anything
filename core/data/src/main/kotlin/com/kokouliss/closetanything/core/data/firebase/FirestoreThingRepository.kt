@@ -3,11 +3,13 @@ package com.kokouliss.closetanything.core.data.firebase
 import android.net.Uri
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Blob
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.snapshots
 import com.kokouliss.closetanything.core.data.di.IoDispatcher
+import com.kokouliss.closetanything.core.data.log.AppLog
 import com.kokouliss.closetanything.core.domain.model.ImageData
 import com.kokouliss.closetanything.core.domain.model.Thing
 import com.kokouliss.closetanything.core.domain.model.ThingDraft
@@ -48,14 +50,71 @@ internal class FirestoreThingRepository @Inject constructor(
             put(Fields.CREATED_AT, FieldValue.serverTimestamp())
         }
         thing.set(data).logFailure("add thing")
+        // In a write of their own: see the note on newer fields in FirestoreSchema.
+        val details = draft.newerFields().filterValues { it != null }
+        if (details.isNotEmpty()) thing.update(details).logFailure("set whose it is and its season")
+        AppLog.i("Things", "Added a ${if (isBox) "box" else "thing"}")
         return thing.id
     }
 
-    override suspend fun updateThing(householdId: String, thingId: String, draft: ThingDraft) {
+    override suspend fun updateThing(householdId: String, thing: Thing, draft: ThingDraft) {
         // A field that went back to its default is removed; set() could not take the delete marker.
         val changes = draft.fields().mapValues { (_, value) -> value ?: FieldValue.delete() }
-        things(householdId).document(thingId).update(changes).logFailure("change thing")
+        things(householdId).document(thing.id).update(changes).logFailure("change thing")
+        if (draft.ownerId != thing.ownerId || draft.season != thing.season) {
+            things(householdId).document(thing.id)
+                .update(draft.newerFields().mapValues { (_, value) -> value ?: FieldValue.delete() })
+                .logFailure("set whose it is and its season")
+        }
     }
+
+    /** Whose it is and its season: fields newer than the first release, so never written with the older ones. */
+    private fun ThingDraft.newerFields(): Map<String, Any?> = mapOf(
+        Fields.THING_OWNER_ID to ownerId,
+        Fields.SEASON to season?.stored,
+    )
+
+    override suspend fun lendThing(householdId: String, thingId: String, to: String?) {
+        val changes = if (to == null) {
+            mapOf(Fields.LENT_TO to FieldValue.delete(), Fields.LENT_AT to FieldValue.delete())
+        } else {
+            mapOf(Fields.LENT_TO to to, Fields.LENT_AT to FieldValue.serverTimestamp())
+        }
+        things(householdId).document(thingId).update(changes).logFailure(if (to == null) "take a thing back" else "lend a thing")
+    }
+
+    override suspend fun trashThing(householdId: String, thing: Thing) {
+        db.trashThings(inside(householdId, thing) + things(householdId).document(thing.id))
+        AppLog.i("Things", "Moved a ${if (thing.isBox) "box" else "thing"} to the trash")
+    }
+
+    override suspend fun restoreThing(householdId: String, thing: Thing, roomId: String?, spaceId: String?) {
+        val changes = buildMap<String, Any> {
+            put(Fields.TRASHED_AT, FieldValue.delete())
+            if (roomId != null && spaceId != null) {
+                put(Fields.ROOM_ID, roomId)
+                put(Fields.SPACE_ID, spaceId)
+            }
+        }
+        val batch = db.batch()
+        // What was in the box comes back with it, to the same place.
+        inside(householdId, thing).forEach { batch.update(it, changes) }
+        // A thing sent to another place leaves the box it was in, which may be gone as well.
+        val own = if (spaceId != null && !thing.isBox) changes + (Fields.BOX_ID to FieldValue.delete()) else changes
+        batch.update(things(householdId).document(thing.id), own).commit().logFailure("take a thing out of the trash")
+    }
+
+    /** What is in [thing] when it is a box, as far as this phone can tell while offline. */
+    private suspend fun inside(householdId: String, thing: Thing): List<DocumentReference> =
+        if (!thing.isBox) {
+            emptyList()
+        } else {
+            try {
+                contents(householdId, thing.id)
+            } catch (e: FirebaseFirestoreException) {
+                emptyList()
+            }
+        }
 
     /** Fields the person edits. An empty note, a quantity of one and no tags are null: not stored. */
     private fun ThingDraft.fields(): Map<String, Any?> = mapOf(
@@ -82,16 +141,7 @@ internal class FirestoreThingRepository @Inject constructor(
     }
 
     override suspend fun deleteThing(householdId: String, thing: Thing) {
-        val inside = if (thing.isBox) {
-            try {
-                contents(householdId, thing.id)
-            } catch (e: FirebaseFirestoreException) {
-                emptyList()
-            }
-        } else {
-            emptyList()
-        }
-        db.deleteThings(inside + things(householdId).document(thing.id))
+        db.deleteThings(inside(householdId, thing) + things(householdId).document(thing.id))
     }
 
     private suspend fun contents(householdId: String, boxId: String) =

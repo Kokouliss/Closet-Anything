@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 internal enum class DeleteState { Idle, Deleting, Failed }
 
 @HiltViewModel
-internal class ProfileViewModel @Inject constructor(
+internal class SettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
 ) : ViewModel() {
 

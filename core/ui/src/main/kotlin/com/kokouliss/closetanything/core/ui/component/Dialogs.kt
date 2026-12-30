@@ -1,6 +1,10 @@
 package com.kokouliss.closetanything.core.ui.component
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -57,15 +61,21 @@ fun TextInputDialog(
     errorText: String? = null,
     isPassword: Boolean = false,
     dismissLabel: String = stringResource(R.string.core_ui_cancel),
+    singleLine: Boolean = true,
+    allowBlank: Boolean = false,
+    /** Names offered under the field, for one tap instead of typing. */
+    suggestions: List<String> = emptyList(),
 ) {
     var value by rememberSaveable { mutableStateOf(initialValue) }
     val focusRequester = remember { FocusRequester() }
-    val submit = { if (value.isNotBlank()) onConfirm(if (isPassword) value else value.trim()) }
+    val canSubmit = allowBlank || value.isNotBlank()
+    val submit = { if (canSubmit) onConfirm(if (isPassword) value else value.trim()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
+          Column {
             OutlinedTextField(
                 value = value,
                 onValueChange = { value = it.take(maxLength) },
@@ -78,12 +88,13 @@ fun TextInputDialog(
                     supportingText != null -> { { Text(supportingText) } }
                     else -> null
                 },
-                singleLine = true,
+                singleLine = singleLine,
+                minLines = if (singleLine) 1 else 3,
                 visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
                     capitalization = if (isPassword) KeyboardCapitalization.None else capitalization,
                     keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
-                    imeAction = ImeAction.Done,
+                    imeAction = if (singleLine) ImeAction.Done else ImeAction.Default,
                 ),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier
@@ -91,9 +102,15 @@ fun TextInputDialog(
                     .focusRequester(focusRequester)
                     .semantics { if (isPassword) contentType = ContentType.Password },
             )
+            if (suggestions.isNotEmpty()) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    suggestions.forEach { name -> SuggestionChip(onClick = { value = name.take(maxLength) }, label = { Text(name) }) }
+                }
+            }
+          }
         },
         confirmButton = {
-            TextButton(onClick = submit, enabled = value.isNotBlank() && !isBusy) {
+            TextButton(onClick = submit, enabled = canSubmit && !isBusy) {
                 if (isBusy) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
@@ -113,13 +130,16 @@ fun ConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    destroys: Boolean = true,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text, Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm) {
+                Text(confirmLabel, color = if (destroys) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.core_ui_cancel)) } },
     )

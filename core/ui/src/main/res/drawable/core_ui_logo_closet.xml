@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app logo without its dark tile: a shelf with the three AnyKind shapes on it and two piles of
-     folded clothes under it, in the same 100 by 100 box as the other apps' logos, so the launcher
-     icon and the sign-in screen can put the tile behind it. -->
+<!-- The app logo without its dark tile: a white chest of three drawers on two feet, with the six
+     pieces of the AnyKind family as its knobs, each in its app's colour (Graphite, six apps,
+     26 November 2026; closet-icon.svg in the icon set). In a 100 by 100 box, so the launcher icon and
+     the sign-in screen put the tile behind it. AppLoader draws the parts one by one: the chest first
+     (one path), then the knobs in reading order, drawer by drawer, left then right. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="100dp"
     android:height="100dp"
@@ -12,17 +14,33 @@
         android:scaleY="0.9"
         android:translateX="5"
         android:translateY="5">
-        <path
-            android:fillColor="#B4472E"
-            android:pathData="M27,32m-9,0a9,9 0,1 0,18 0a9,9 0,1 0,-18 0" />
-        <path
-            android:fillColor="#B58428"
-            android:pathData="M42,23h16a2,2 0,0 1,2 2v14a2,2 0,0 1,-2 2h-16a2,2 0,0 1,-2 -2v-14a2,2 0,0 1,2 -2z" />
-        <path
-            android:fillColor="#2F7F92"
-            android:pathData="M74,21.5L85,41H63z" />
+        <!-- The three drawers and the two feet. -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M15,41h70a3.5,3.5 0,0 1,0 7h-70a3.5,3.5 0,0 1,0 -7zM18,57h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6zM18,66h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6zM18,75h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6zM56,57h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6zM56,66h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6zM56,75h26a3,3 0,0 1,0 6h-26a3,3 0,0 1,0 -6z" />
+            android:pathData="M14,12H86A4,4 0 0 1 90,16V30A4,4 0 0 1 86,34H14A4,4 0 0 1 10,30V16A4,4 0 0 1 14,12ZM14,38H86A4,4 0 0 1 90,42V56A4,4 0 0 1 86,60H14A4,4 0 0 1 10,56V42A4,4 0 0 1 14,38ZM14,64H86A4,4 0 0 1 90,68V82A4,4 0 0 1 86,86H14A4,4 0 0 1 10,82V68A4,4 0 0 1 14,64ZM16,85H23V93H16ZM77,85H84V93H77Z" />
+        <!-- List: the pill. -->
+        <path
+            android:fillColor="#2F7F92"
+            android:pathData="M29.8,19.76H38.2A3.24,3.24 0 0 1 38.2,26.24H29.8A3.24,3.24 0 0 1 29.8,19.76Z" />
+        <!-- Cookbook: the circle. -->
+        <path
+            android:fillColor="#B4472E"
+            android:pathData="M66,23m-6.48,0a6.48,6.48 0 1 0 12.96,0a6.48,6.48 0 1 0 -12.96,0Z" />
+        <!-- Shelf: the square. -->
+        <path
+            android:fillColor="#B58428"
+            android:pathData="M29.8,43.6H38.2A1.2,1.2 0 0 1 39.4,44.8V53.2A1.2,1.2 0 0 1 38.2,54.4H29.8A1.2,1.2 0 0 1 28.6,53.2V44.8A1.2,1.2 0 0 1 29.8,43.6Z" />
+        <!-- Vault: the diamond. -->
+        <path
+            android:fillColor="#A8556B"
+            android:pathData="M66,41.32L72.24,49L66,56.68L59.76,49Z" />
+        <!-- Chores: the plus. -->
+        <path
+            android:fillColor="#7E5BA0"
+            android:pathData="M31.84,68.28H36.16V72.84H40.72V77.16H36.16V81.72H31.84V77.16H27.28V72.84H31.84Z" />
+        <!-- Closet: the triangle. -->
+        <path
+            android:fillColor="#5E7A33"
+            android:pathData="M66,67.56L73.2,80.04H58.8Z" />
     </group>
 </vector>

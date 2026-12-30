@@ -1,4 +1,5 @@
-# Every pull request and every merge to main runs the unit tests and builds the debug APK (signed
+# Every pull request and every merge to main runs the unit tests, compares the drawn screens, lints,
+# tests the Firestore rules and builds the debug APK (signed
 # with app/debug.keystore, so Google sign-in accepts it), then puts it on a release page: a
 # pre-release "pr-<number>" while a pull request is open, a numbered release after each merge. The
 # newest merged build is always at
@@ -45,8 +46,9 @@ jobs:
         run: printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
       # app/build.gradle.kts reads GITHUB_RUN_NUMBER for the version, so each build installs over the one before.
-      - name: Test and build the debug app
-        run: ./gradlew test :app:assembleDebug
+      # verifyRoborazziDebug draws every screen and compares it with its picture in src/test/screenshots.
+      - name: Test, compare the drawn screens, lint and build the debug app
+        run: ./gradlew --continue testDebugUnitTest :core:domain:test verifyRoborazziDebug :app:lintDebug :app:assembleDebug
 
       - name: Upload the installable APK
         if: always()
@@ -55,10 +57,34 @@ jobs:
           name: closet-anything-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+          # Only the release job below needs this copy. Kept for the default 90 days, such copies
+          # fill the account's artifact storage, and then no build can upload at all.
+          retention-days: 1
+
+  # The Firestore rules decide who may read and write what, so they are tested on the emulator too.
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - name: Test the Firestore rules
+        working-directory: firebase
+        run: |
+          npm ci
+          npm test
 
   # A separate job, so the build never holds a token that can write.
   release:
-    needs: build
+    needs: [build, rules]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_auth_title">Closet Anything</string>
-    <string name="feature_auth_tagline">Where everything is: clothes, shoes, jewellery and anything else, room by room.</string>
+    <string name="feature_auth_tagline">Where everything in the house is, room by room.</string>
     <string name="feature_auth_continue_with_google">Continue with Google</string>
     <string name="feature_auth_signing_in">Signing in…</string>
     <string name="feature_auth_error_no_account">No Google account was found on this device. Add one in Settings and try again.</string>
@@ -35,7 +35,6 @@
     <string name="feature_auth_error_too_many_tries">Too many tries. Wait a few minutes and try again.</string>
     <string name="feature_auth_error_email_not_enabled">Email sign-in is not switched on in Firebase yet. See the setup steps in the README.</string>
 
-    <string name="feature_auth_profile_title">Settings</string>
     <string name="feature_auth_appearance">Appearance</string>
     <string name="feature_auth_appearance_light">Light</string>
     <string name="feature_auth_appearance_dark">Dark</string>
@@ -53,5 +52,71 @@
     <string name="feature_auth_delete_account_confirm_text_password">You leave every household. A household with nobody else in it is deleted with everything in it. A household you share goes on without you; if you own it, the next member becomes its owner. Things you added stay there. You\'ll type your password once more.</string>
     <string name="feature_auth_confirm_its_you">Confirm it\'s you</string>
     <string name="feature_auth_delete_account_failed_password">Deleting did not work. Check your connection and your password.</string>
+    <string name="feature_auth_settings_title">Settings</string>
+    <string name="feature_auth_look">Look</string>
+    <string name="feature_auth_appearance_hint">Same as the phone switches with the phone\'s dark mode.</string>
+    <string name="feature_auth_animations">Animations</string>
+    <string name="feature_auth_animations_hint">Off, pages, drawers and the loader hold still.</string>
+
+    <!-- Help: the answers name the app's own buttons, so change both together. -->
+    <string name="feature_auth_help">Help</string>
+    <string name="feature_auth_help_row">Questions and answers</string>
+    <string name="feature_auth_help_hint">Ten short answers.</string>
+    <string name="feature_auth_help_q_add">How do I add something?</string>
+    <string name="feature_auth_help_a_add">Open a room, then a space. Tap Add, take a photo, give it a name and tap Save. Save and add another keeps the form open for the next one in the same space.</string>
+    <string name="feature_auth_help_q_find">Where is my…?</string>
+    <string name="feature_auth_help_a_find">Open Things and type a few letters. Every result shows its room, its space and its box. The search also reads notes and tags, and says which of them matched.</string>
+    <string name="feature_auth_help_q_box">What is a box?</string>
+    <string name="feature_auth_help_a_box">A box is a thing that holds other things. In a space, tap Add and switch on This is a box. Move a box and everything in it moves along.</string>
+    <string name="feature_auth_help_q_label">How do labels work?</string>
+    <string name="feature_auth_help_a_label">Open a space or a box and tap Label. Print the page or share it, and stick the label on. Later, tap Scan a label on the first page and the app opens what is inside, without opening the box.</string>
+    <string name="feature_auth_help_q_lent">I lent something to someone.</string>
+    <string name="feature_auth_help_a_lent">On the thing, tap Lend and type who has it. In Things, Lent out shows everything that is away and for how long. Tap It\'s back when it returns.</string>
+    <string name="feature_auth_help_q_list">What are lists for?</string>
+    <string name="feature_auth_help_a_list">A list gathers things for a trip, a change of season or a clear-out, and walks you through the house room by room. Tick each thing as you take it. To fill one fast, filter Things, for example by Winter, then tap Add these to a list.</string>
+    <string name="feature_auth_help_q_deleted">I deleted something by mistake.</string>
+    <string name="feature_auth_help_a_deleted">Tap Undo at the foot of the page right away. Later, open Trash from the menu of the first page: things wait there for 30 days, and Restore puts one back. What was in a deleted room or space waits there too.</string>
+    <string name="feature_auth_help_q_join">How do others join my household?</string>
+    <string name="feature_auth_help_a_join">Tap Members on the first page, then invite by code, link, QR code or email. Whoever joins sees and changes the same rooms, and gets a shape of their own to mark what is theirs.</string>
+    <string name="feature_auth_help_q_stored">Where is all this kept?</string>
+    <string name="feature_auth_help_a_stored">In the cloud, under your household, with a copy on this phone, so the app works without a signal and catches up later. Export as CSV, in the menu of the first page, makes a spreadsheet file of everything.</string>
+    <string name="feature_auth_help_q_wrong">Something went wrong.</string>
+    <string name="feature_auth_help_a_wrong">Open Logs in Settings and share the file, or tap Write to us. The log says what the app did and holds no keys, passwords or emails.</string>
+
+    <string name="feature_auth_about">About</string>
+    <string name="feature_auth_build">Build %1$d</string>
+    <string name="feature_auth_build_hint">Tap for what is new.</string>
+    <string name="feature_auth_whats_new">What\'s new</string>
+    <!-- Newest last. Every pull request that changes what a person sees adds a line here, in both languages. -->
+    <string-array name="feature_auth_whats_new_items">
+        <item>The app looks like its icon now: a chest of drawers in green, with a loader that puts the six knobs on</item>
+        <item>Rooms, Things and Lists at the foot of the first page</item>
+        <item>Things: search with filters by person, season and Lent out, and the search says what matched</item>
+        <item>Whose it is, its season, and Lend with It\'s back, on every thing</item>
+        <item>Labels to print for a space or a box, and Scan a label to open it</item>
+        <item>Lists that walk the house room by room, for a trip, a season or a clear-out</item>
+        <item>Undo after every delete, and a Trash that keeps things for 30 days</item>
+        <item>Export as CSV, and Save and add another</item>
+        <item>Settings in one order with Help, Write to us, Share the app and Logs</item>
+    </string-array>
+    <string name="feature_auth_privacy">Privacy policy</string>
+    <string name="feature_auth_privacy_hint">What the app keeps about you, and how to delete your account.</string>
+    <string name="feature_auth_write_to_us">Write to us</string>
+    <string name="feature_auth_write_to_us_hint">A question, a wish or a fault, by email.</string>
+    <string name="feature_auth_write_to_us_subject">Closet Anything</string>
+    <string name="feature_auth_write_to_us_body">\n\n—\nBuild %1$d, Android %2$s, %3$s</string>
+    <string name="feature_auth_share_app">Share the app</string>
+    <string name="feature_auth_share_app_hint">Send a friend the link to its page.</string>
+    <string name="feature_auth_share_app_text">Closet Anything: where everything in the house is, room by room. %1$s</string>
+    <string name="feature_auth_no_app">No app on this phone can open that.</string>
+    <string name="feature_auth_troubleshooting">Troubleshooting</string>
+    <string name="feature_auth_logs">Logs</string>
+    <string name="feature_auth_logs_hint">What the app did and every error, for finding out what went wrong. Share it when you report a problem.</string>
+    <string name="feature_auth_logs_location">Saved at %1$s</string>
+    <string name="feature_auth_share_logs">Share logs</string>
+    <string name="feature_auth_clear_logs">Clear logs</string>
+    <string name="feature_auth_clear_logs_confirm_text">The log on this phone is deleted. The app starts a new one right away.</string>
+    <string name="feature_auth_logs_empty_title">Nothing logged yet</string>
+    <string name="feature_auth_logs_empty_body">Use the app for a while and come back.</string>
     <string name="feature_auth_maker">AnyKind Apps</string>
 </resources>

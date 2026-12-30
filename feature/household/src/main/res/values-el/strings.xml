@@ -27,11 +27,10 @@
     <string name="feature_household_decline">Απόρριψη</string>
     <string name="feature_household_accept_household">Αποδοχή της πρόσκλησης στο %1$s</string>
     <string name="feature_household_decline_household">Απόρριψη της πρόσκλησης στο %1$s</string>
-    <string name="feature_household_account">Προφίλ και ρυθμίσεις</string>
     <string name="feature_household_invitation_declined">Απορρίφθηκε η πρόσκληση στο %1$s.</string>
     <string name="feature_household_gone">Δεν είσαι πια σε αυτό το νοικοκυριό.</string>
 
-    <string name="feature_household_members">Μέλη και προσκλήσεις</string>
+    <string name="feature_household_members">Μέλη</string>
     <string name="feature_household_rename_household">Μετονομασία νοικοκυριού</string>
     <string name="feature_household_leave_household">Αποχώρηση από το νοικοκυριό</string>
     <string name="feature_household_leave_confirm_text">Θα χάσεις την πρόσβαση σε όλα τα δωμάτια και τα πράγματα αυτού του νοικοκυριού μέχρι να σε προσκαλέσει ξανά κάποιος.</string>
@@ -70,18 +69,15 @@
     <string name="feature_household_room_name_hint">Για παράδειγμα Το δωμάτιό μου, Χολ ή Αποθήκη</string>
     <string name="feature_household_rename_room">Μετονομασία δωματίου</string>
     <string name="feature_household_delete_room">Διαγραφή δωματίου</string>
-    <string name="feature_household_delete_room_title">Διαγραφή του %1$s;</string>
-    <string name="feature_household_delete_room_text">Το δωμάτιο, οι θέσεις του και όλα τα πράγματα σε αυτές θα διαγραφούν για όλα τα μέλη. Η ενέργεια δεν αναιρείται.</string>
     <string name="feature_household_room_options">Επιλογές για %1$s</string>
     <string name="feature_household_rooms_empty_title">Δεν υπάρχουν δωμάτια ακόμα</string>
-    <string name="feature_household_rooms_empty_body">Πρόσθεσε τα δωμάτια του σπιτιού σου. Σε κάθε δωμάτιο προσθέτεις μετά τις θέσεις όπου φυλάς πράγματα: ντουλάπα, ράφι, κάτω από το κρεβάτι.</string>
+    <string name="feature_household_rooms_empty_body">Ξεκίνα με ένα δωμάτιο. Μέσα του προσθέτεις τις θέσεις όπου φυλάς πράγματα: μια ντουλάπα, ένα ράφι, κάτω από το κρεβάτι.</string>
     <string name="feature_household_new_space_in">Νέα θέση στο %1$s</string>
     <string name="feature_household_space_name">Όνομα θέσης</string>
     <string name="feature_household_space_name_hint">Για παράδειγμα Ντουλάπα, Πάνω ράφι ή Κάτω από το κρεβάτι</string>
-    <string name="feature_household_spaces_empty">Δεν υπάρχουν θέσεις σε αυτό το δωμάτιο ακόμα. Πάτησε + για να προσθέσεις μία.</string>
     <string name="feature_household_rename_space">Μετονομασία θέσης</string>
     <string name="feature_household_delete_space">Διαγραφή θέσης</string>
-    <string name="feature_household_delete_space_text">Η θέση και όλα τα πράγματα σε αυτήν θα διαγραφούν για όλα τα μέλη. Η ενέργεια δεν αναιρείται.</string>
+    <string name="feature_household_delete_space_text">Η θέση φεύγει για όλα τα μέλη. Ό,τι είχε μέσα περιμένει στον Κάδο 30 μέρες.</string>
     <plurals name="feature_household_thing_count">
         <item quantity="one">%d πράγμα</item>
         <item quantity="other">%d πράγματα</item>
@@ -89,17 +85,16 @@
 
     <string name="feature_household_add_thing">Προσθήκη πράγματος</string>
     <string name="feature_household_edit_thing">Πράγμα</string>
-    <string name="feature_household_edit_box">Επεξεργασία κουτιού</string>
     <string name="feature_household_things_empty_title">Τίποτα εδώ ακόμα</string>
     <string name="feature_household_things_empty_body">Πρόσθεσε ό,τι φυλάς εδώ. Με μια φωτογραφία το αναγνωρίζεις εύκολα αργότερα.</string>
     <string name="feature_household_box_empty_body">Πρόσθεσε ό,τι έχει μέσα αυτό το κουτί.</string>
     <string name="feature_household_name_times">%1$s × %2$d</string>
     <string name="feature_household_thing_name">Όνομα</string>
     <string name="feature_household_thing_note">Σημείωση</string>
-    <string name="feature_household_thing_note_hint">Για παράδειγμα μέγεθος, χρώμα ή σε ποιον ανήκει</string>
+    <string name="feature_household_thing_note_hint">Για παράδειγμα μέγεθος, χρώμα ή από πού είναι</string>
     <string name="feature_household_thing_quantity">Πόσα</string>
-    <string name="feature_household_thing_tags">Ετικέτες</string>
-    <string name="feature_household_thing_tags_hint">Λέξεις για να το βρίσκεις, χωρισμένες με κόμμα: χειμώνας, δώρο, Μαρία</string>
+    <string name="feature_household_thing_tags">Λέξεις-κλειδιά</string>
+    <string name="feature_household_thing_tags_hint">Λέξεις για να το βρίσκεις, χωρισμένες με κόμμα: δώρο, σκι, επίσημο</string>
     <string name="feature_household_is_box">Είναι κουτί</string>
     <string name="feature_household_is_box_hint">Έχει μέσα άλλα πράγματα, που τα προσθέτεις μετά σε αυτό.</string>
     <string name="feature_household_add">Προσθήκη</string>
@@ -110,13 +105,137 @@
     <string name="feature_household_remove_photo">Αφαίρεση φωτογραφίας</string>
     <string name="feature_household_move_to">Μετακίνηση σε…</string>
     <string name="feature_household_move_nowhere">Δεν υπάρχει άλλο μέρος για να το μετακινήσεις ακόμα. Πρόσθεσε πρώτα μια θέση ή ένα κουτί.</string>
-    <string name="feature_household_delete_thing">Διαγραφή του %1$s;</string>
-    <string name="feature_household_delete_thing_text">Το πράγμα και η φωτογραφία του θα διαγραφούν για όλα τα μέλη. Η ενέργεια δεν αναιρείται.</string>
-    <string name="feature_household_delete_box_text">Το κουτί και όλα όσα έχει μέσα θα διαγραφούν για όλα τα μέλη. Η ενέργεια δεν αναιρείται.</string>
 
-    <string name="feature_household_search">Αναζήτηση</string>
-    <string name="feature_household_search_hint">Αναζήτηση στο νοικοκυριό</string>
-    <string name="feature_household_search_clear">Καθαρισμός</string>
-    <string name="feature_household_search_nothing">Δεν βρέθηκε τίποτα</string>
-    <string name="feature_household_search_nothing_body">Κανένα πράγμα, σημείωση ή ετικέτα δεν περιέχει «%1$s».</string>
+    <string name="feature_household_search_hint">Αναζήτηση σε όλα τα δωμάτια</string>
+
+    <!-- The first page of a household: three tabs at its foot. -->
+    <string name="feature_household_tab_rooms">Δωμάτια</string>
+    <string name="feature_household_tab_things">Πράγματα</string>
+    <string name="feature_household_tab_lists">Λίστες</string>
+    <string name="feature_household_settings">Ρυθμίσεις</string>
+    <string name="feature_household_new_space">Νέα θέση</string>
+    <string name="feature_household_options_for">Επιλογές για «%1$s»</string>
+    <!-- One-tap names in the New room and New space dialogs. -->
+    <string-array name="feature_household_room_suggestions">
+        <item>Υπνοδωμάτιο</item>
+        <item>Χολ</item>
+        <item>Παιδικό</item>
+        <item>Κουζίνα</item>
+        <item>Αποθήκη</item>
+        <item>Γκαράζ</item>
+    </string-array>
+    <string-array name="feature_household_space_suggestions">
+        <item>Ντουλάπα</item>
+        <item>Συρταριέρα</item>
+        <item>Παπουτσοθήκη</item>
+        <item>Πάνω ράφι</item>
+        <item>Κάτω από το κρεβάτι</item>
+        <item>Εργαλειοθήκη</item>
+    </string-array>
+    <string name="feature_household_room_deleted">Το «%1$s» διαγράφηκε. Ό,τι είχε μέσα είναι στον Κάδο.</string>
+    <string name="feature_household_lent_long">Λείπουν πάνω από μήνα: %1$s</string>
+
+    <!-- Things: search and filters. -->
+    <string name="feature_household_clear_search">Καθαρισμός αναζήτησης</string>
+    <string name="feature_household_filter_lent">Δανεισμένα</string>
+    <string name="feature_household_season_summer">Καλοκαιρινά</string>
+    <string name="feature_household_season_winter">Χειμωνιάτικα</string>
+    <string name="feature_household_match_note">Στη σημείωση: %1$s</string>
+    <string name="feature_household_match_tag">Λέξη-κλειδί: %1$s</string>
+    <string name="feature_household_with">Το έχει: %1$s</string>
+    <string name="feature_household_things_none_body">Τα πράγματα προστίθενται εκεί που φυλάγονται: άνοιξε τα Δωμάτια, μετά ένα δωμάτιο και μια θέση.</string>
+    <string name="feature_household_nothing_matches">Δεν ταιριάζει τίποτα</string>
+    <string name="feature_household_nothing_matches_body">Δοκίμασε λιγότερα γράμματα, ή κλείσε ένα φίλτρο.</string>
+    <string name="feature_household_add_these_to_list">Πρόσθεσέ τα σε λίστα</string>
+    <plurals name="feature_household_added_to_list">
+        <item quantity="one">%1$d πράγμα μπήκε στη λίστα «%2$s».</item>
+        <item quantity="other">%1$d πράγματα μπήκαν στη λίστα «%2$s».</item>
+    </plurals>
+
+    <!-- A thing: whose it is, its season, lending. -->
+    <string name="feature_household_new_thing_title">Νέο πράγμα</string>
+    <string name="feature_household_whose">Ποιανού είναι</string>
+    <string name="feature_household_whose_everyone">Όλων</string>
+    <string name="feature_household_season">Εποχή</string>
+    <string name="feature_household_season_any">Όλο τον χρόνο</string>
+    <string name="feature_household_save_and_another">Αποθήκευση και επόμενο</string>
+    <string name="feature_household_saved">Το «%1$s» αποθηκεύτηκε. Το επόμενο.</string>
+    <string name="feature_household_twin">Έχεις ήδη ένα: %1$s</string>
+    <string name="feature_household_lend">Δάνεισμα</string>
+    <string name="feature_household_lend_title">Ποιος το έχει;</string>
+    <string name="feature_household_lend_label">Όνομα</string>
+    <string name="feature_household_lend_hint">Ένα άτομο ή ένα μέρος, για παράδειγμα ο Νίκος ή το καθαριστήριο</string>
+    <string name="feature_household_lent_to">Το έχει: %1$s</string>
+    <string name="feature_household_lent_today">από σήμερα</string>
+    <plurals name="feature_household_lent_days">
+        <item quantity="one">εδώ και %d μέρα</item>
+        <item quantity="other">εδώ και %d μέρες</item>
+    </plurals>
+    <string name="feature_household_its_back">Γύρισε</string>
+    <string name="feature_household_move">Μετακίνηση</string>
+    <string name="feature_household_add_to_list">Προσθήκη σε λίστα</string>
+    <string name="feature_household_pick_list">Σε ποια λίστα;</string>
+    <string name="feature_household_thing_trashed">Το «%1$s» μπήκε στον Κάδο.</string>
+    <string name="feature_household_space_deleted">Το «%1$s» διαγράφηκε. Ό,τι είχε μέσα είναι στον Κάδο.</string>
+
+    <!-- Labels. -->
+    <string name="feature_household_label">Ετικέτα</string>
+    <string name="feature_household_label_hint">Τύπωσέ την ή στείλε την, και κόλλησέ την. Η Σάρωση ετικέτας ανοίγει μετά αυτό το μέρος.</string>
+    <string name="feature_household_label_description">Κωδικός QR της ετικέτας για «%1$s»</string>
+    <string name="feature_household_label_footer">Σάρωσε με το Closet Anything</string>
+    <string name="feature_household_print">Εκτύπωση</string>
+    <string name="feature_household_share">Κοινοποίηση</string>
+    <string name="feature_household_scan_label">Σάρωση ετικέτας</string>
+    <string name="feature_household_scan_not_label">Αυτός ο κωδικός δεν είναι ετικέτα του Closet Anything.</string>
+
+    <!-- Lists. -->
+    <string name="feature_household_new_list">Νέα λίστα</string>
+    <string name="feature_household_list_name">Όνομα λίστας</string>
+    <string name="feature_household_list_name_hint">Για παράδειγμα Ταξίδι για σκι, Αλλαγή για χειμώνα ή Ξεκαθάρισμα</string>
+    <string name="feature_household_lists_empty_title">Καμία λίστα ακόμα</string>
+    <string name="feature_household_lists_empty_body">Μια λίστα μαζεύει πράγματα για ένα ταξίδι, μια αλλαγή εποχής ή ένα ξεκαθάρισμα, και σε πάει στο καθένα, δωμάτιο δωμάτιο.</string>
+    <string name="feature_household_list_progress">%1$d από %2$d</string>
+    <string name="feature_household_list_empty_title">Η λίστα είναι άδεια ακόμα</string>
+    <string name="feature_household_list_empty_body">Πρόσθεσε ό,τι χρειάζεσαι για ένα ταξίδι, μια αλλαγή εποχής ή ένα ξεκαθάρισμα. Η λίστα σε πάει μετά στο καθένα, δωμάτιο δωμάτιο.</string>
+    <string name="feature_household_list_done">Αυτά ήταν όλα.</string>
+    <string name="feature_household_untick_all">Ξετσεκάρισμα όλων</string>
+    <string name="feature_household_rename_list">Μετονομασία λίστας</string>
+    <string name="feature_household_list_deleted">Η λίστα «%1$s» διαγράφηκε.</string>
+    <string name="feature_household_take_off_list">Βγάλε το «%1$s» από τη λίστα</string>
+    <string name="feature_household_share_list">Κοινοποίηση λίστας</string>
+
+    <!-- Trash and export. -->
+    <string name="feature_household_trash">Κάδος</string>
+    <string name="feature_household_trash_hint">Τα πράγματα περιμένουν εδώ 30 μέρες και μετά σβήνονται οριστικά.</string>
+    <string name="feature_household_trash_empty_title">Ο κάδος είναι άδειος</string>
+    <string name="feature_household_trash_empty_body">Ό,τι σβήνεις περιμένει εδώ 30 μέρες.</string>
+    <plurals name="feature_household_trash_days_left">
+        <item quantity="one">Μένει %d μέρα</item>
+        <item quantity="other">Μένουν %d μέρες</item>
+    </plurals>
+    <string name="feature_household_restore">Επαναφορά</string>
+    <string name="feature_household_restore_where">Η θέση του δεν υπάρχει πια. Πού να μπει;</string>
+    <string name="feature_household_restored">Το «%1$s» γύρισε στη θέση του.</string>
+    <string name="feature_household_delete_for_good">Οριστική διαγραφή: %1$s</string>
+    <string name="feature_household_export_csv">Εξαγωγή σε CSV</string>
+    <string name="feature_household_export_nothing">Δεν υπάρχει κάτι για εξαγωγή ακόμα.</string>
+    <string-array name="feature_household_csv_columns">
+        <item>Πράγμα</item>
+        <item>Πόσα</item>
+        <item>Δωμάτιο</item>
+        <item>Θέση</item>
+        <item>Κουτί</item>
+        <item>Ποιανού</item>
+        <item>Εποχή</item>
+        <item>Λέξεις-κλειδιά</item>
+        <item>Σημείωση</item>
+        <item>Το έχει</item>
+    </string-array>
+    <string name="feature_household_label_unknown">Τίποτα στα νοικοκυριά σου δεν ταιριάζει με αυτή την ετικέτα.</string>
+    <string name="feature_household_box_empty">Άδειο</string>
+    <string name="feature_household_add_things">Προσθήκη πραγμάτων</string>
+    <string name="feature_household_list_full">Η λίστα «%1$s» είναι γεμάτη.</string>
+    <string name="feature_household_delete_list">Διαγραφή λίστας</string>
+    <string name="feature_household_restore_thing">Επαναφορά: %1$s</string>
+    <string name="feature_household_delete_for_good_text">Μετά από αυτό δεν γυρίζει πίσω.</string>
 </resources>

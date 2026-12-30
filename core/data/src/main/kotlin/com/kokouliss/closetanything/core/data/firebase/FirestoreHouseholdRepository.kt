@@ -175,14 +175,15 @@ internal class FirestoreHouseholdRepository @Inject constructor(
     }
 
     override suspend fun deleteHousehold(household: Household) {
-        // shortcut: the rooms, spaces and things are deleted from the phone, which only knows the ones
+        // shortcut: the rooms, spaces, lists and things are deleted from the phone, which only knows the ones
         // it has in its cache while offline. Move this to a Cloud Function if the app ever gets a billing account.
         val home = households.document(household.id)
         try {
             db.deleteThings(home.collection(Collections.THINGS).get().await().documents.map { it.reference })
-            val places = home.collection(Collections.SPACES).get().await().documents + home.collection(Collections.ROOMS).get().await().documents
+            val places = home.collection(Collections.SPACES).get().await().documents + home.collection(Collections.ROOMS).get().await().documents +
+                home.collection(Collections.LISTS).get().await().documents
             places.chunked(400).forEach { chunk ->
-                db.batch().also { batch -> chunk.forEach { batch.delete(it.reference) } }.commit().logFailure("delete rooms and spaces")
+                db.batch().also { batch -> chunk.forEach { batch.delete(it.reference) } }.commit().logFailure("delete rooms, spaces and lists")
             }
         } catch (e: FirebaseFirestoreException) {
             // Offline with nothing cached: the household itself still goes.

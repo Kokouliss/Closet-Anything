@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -56,14 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.kokouliss.closetanything.core.domain.model.Household
 import com.kokouliss.closetanything.core.domain.model.InviteCode
 import com.kokouliss.closetanything.core.domain.model.JoinResult
 import com.kokouliss.closetanything.core.domain.model.Member
 import com.kokouliss.closetanything.core.ui.R as CoreR
+import com.kokouliss.closetanything.core.ui.component.AppButton
 import com.kokouliss.closetanything.core.ui.component.AppIcon
 import com.kokouliss.closetanything.core.ui.component.AppIcons
 import com.kokouliss.closetanything.core.ui.component.EmptyState
@@ -81,11 +78,12 @@ private enum class HouseholdsDialog { None, Create, Join }
 @Composable
 internal fun HouseholdsRoute(
     onOpen: (NavKey) -> Unit,
-    onOpenProfile: () -> Unit,
-    notice: String?,
+    onOpenSettings: () -> Unit,
+    notice: Notice?,
     onNoticeShown: () -> Unit,
     inviteCode: String?,
     onInviteHandled: () -> Unit,
+    startNotices: @Composable (SnackbarHostState) -> Unit,
     viewModel: HouseholdsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -118,12 +116,8 @@ internal fun HouseholdsRoute(
     UndoSnackbar(viewModel.declines, snackbarHostState) {
         resources.getString(R.string.feature_household_invitation_declined, it.name)
     }
-    LaunchedEffect(notice) {
-        if (notice != null) {
-            scope.launch { snackbarHostState.showSnackbar(notice) }
-            onNoticeShown()
-        }
-    }
+    NoticeSnackbar(notice, onNoticeShown, snackbarHostState)
+    startNotices(snackbarHostState)
 
     HouseholdsScreen(
         uiState = uiState,
@@ -133,19 +127,14 @@ internal fun HouseholdsRoute(
         onJoinWithCode = viewModel::joinWithCode,
         onJoinShown = viewModel::joinShown,
         onScanCode = {
-            // The camera screen comes from Google Play services, so the app needs no camera permission.
-            val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-            GmsBarcodeScanning.getClient(context, options).startScan()
-                .addOnSuccessListener { barcode ->
-                    val code = barcode.rawValue?.let(InviteCode::fromLink)
-                    if (code != null) viewModel.joinWithCode(code) else showMessage(R.string.feature_household_scan_not_invite)
-                }
-                // Closing the scanner is reported as a cancel, not as a failure.
-                .addOnFailureListener { showMessage(R.string.feature_household_scan_failed) }
+            scanQr(context, onFailure = { showMessage(R.string.feature_household_scan_failed) }) { text ->
+                val code = text?.let(InviteCode::fromLink)
+                if (code != null) viewModel.joinWithCode(code) else showMessage(R.string.feature_household_scan_not_invite)
+            }
         },
         onAcceptInvitation = viewModel::acceptInvitation,
         onDeclineInvitation = viewModel::declineInvitation,
-        onOpenProfile = onOpenProfile,
+        onOpenSettings = onOpenSettings,
         onRetry = viewModel::retry,
     )
 }
@@ -162,7 +151,7 @@ internal fun HouseholdsScreen(
     onScanCode: () -> Unit,
     onAcceptInvitation: (String) -> Unit,
     onDeclineInvitation: (String) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
 ) {
     var dialog by rememberSaveable { mutableStateOf(HouseholdsDialog.None) }
@@ -195,9 +184,9 @@ internal fun HouseholdsScreen(
                             AppIcon(AppIcons.GroupAdd, stringResource(R.string.feature_household_join_with_code))
                         }
                         // The avatar itself is decorative, so the button carries the name.
-                        val profileLabel = stringResource(R.string.feature_household_account)
+                        val profileLabel = stringResource(R.string.feature_household_settings)
                         IconButton(
-                            onClick = onOpenProfile,
+                            onClick = onOpenSettings,
                             modifier = Modifier.semantics { contentDescription = profileLabel },
                         ) {
                             InitialAvatar(ready.userName, size = 32.dp)
@@ -210,8 +199,8 @@ internal fun HouseholdsScreen(
             PopIn(ready != null && (ready.households.isNotEmpty() || ready.invitations.isNotEmpty())) {
                 ExtendedFloatingActionButton(
                     onClick = { dialog = HouseholdsDialog.Create },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     icon = { AppIcon(AppIcons.Add, null) },
                     text = { Text(stringResource(R.string.feature_household_new_household)) },
                 )
@@ -224,20 +213,18 @@ internal fun HouseholdsScreen(
                 when (uiState) {
                     HouseholdsUiState.Loading -> Unit
                     HouseholdsUiState.Error -> EmptyState(
-                        icon = AppIcons.Group,
                         title = stringResource(R.string.feature_household_error_title),
                         body = stringResource(CoreR.string.core_ui_error_generic),
                     ) {
-                        Button(onClick = onRetry) { Text(stringResource(R.string.feature_household_retry)) }
+                        AppButton(onClick = onRetry) { Text(stringResource(R.string.feature_household_retry)) }
                     }
                     is HouseholdsUiState.Ready -> {
                         if (uiState.households.isEmpty() && uiState.invitations.isEmpty()) {
                             EmptyState(
-                                icon = AppIcons.Group,
                                 title = stringResource(R.string.feature_household_empty_title),
                                 body = stringResource(R.string.feature_household_empty_body),
                             ) {
-                                Button(onClick = { dialog = HouseholdsDialog.Create }) {
+                                AppButton(onClick = { dialog = HouseholdsDialog.Create }) {
                                     Text(stringResource(R.string.feature_household_new_household))
                                 }
                                 OutlinedButton(onClick = { dialog = HouseholdsDialog.Join }) {
@@ -366,7 +353,7 @@ private fun InvitationCard(household: Household, onAccept: () -> Unit, onDecline
                 TextButton(onClick = onDecline, modifier = Modifier.semantics { contentDescription = declineLabel }) {
                     Text(stringResource(R.string.feature_household_decline))
                 }
-                Button(onClick = onAccept, modifier = Modifier.semantics { contentDescription = acceptLabel }) {
+                AppButton(onClick = onAccept, modifier = Modifier.semantics { contentDescription = acceptLabel }) {
                     Text(stringResource(R.string.feature_household_accept))
                 }
             }
@@ -394,7 +381,7 @@ private fun HouseholdsScreenPreview() {
             onScanCode = {},
             onAcceptInvitation = {},
             onDeclineInvitation = {},
-            onOpenProfile = {},
+            onOpenSettings = {},
             onRetry = {},
         )
     }

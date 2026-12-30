@@ -25,7 +25,9 @@ android {
     namespace = "com.kokouliss.closetanything"
 
     defaultConfig {
-        applicationId = "com.kokouliss.closetanything"
+        // What Firebase, Google Play and password managers see. It can never change after a Play
+        // upload. The namespace above and the code's packages keep their older name.
+        applicationId = "com.closetanything.app"
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
     }

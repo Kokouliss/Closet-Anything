@@ -58,6 +58,31 @@ object AppIcons {
     val ShoppingCart = R.drawable.core_ui_ic_shopping_cart
     val Stop = R.drawable.core_ui_ic_stop
     val Undo = R.drawable.core_ui_ic_undo
+    val Archive = R.drawable.core_ui_ic_archive
+    val ArrowDropDown = R.drawable.core_ui_ic_arrow_drop_down
+    val BugReport = R.drawable.core_ui_ic_bug_report
+    val Calendar = R.drawable.core_ui_ic_calendar_month
+    val CheckCircle = R.drawable.core_ui_ic_check_circle
+    val ChevronRight = R.drawable.core_ui_ic_chevron_right
+    val Circle = R.drawable.core_ui_ic_radio_button_unchecked
+    val Download = R.drawable.core_ui_ic_download
+    val Flight = R.drawable.core_ui_ic_flight
+    val GridView = R.drawable.core_ui_ic_grid_view
+    val Help = R.drawable.core_ui_ic_help
+    val Home = R.drawable.core_ui_ic_home
+    val Info = R.drawable.core_ui_ic_info
+    val Lightbulb = R.drawable.core_ui_ic_lightbulb
+    val NewReleases = R.drawable.core_ui_ic_new_releases
+    val Person = R.drawable.core_ui_ic_person
+    val Policy = R.drawable.core_ui_ic_policy
+    val Label = R.drawable.core_ui_ic_label
+    val Print = R.drawable.core_ui_ic_print
+    val Sort = R.drawable.core_ui_ic_sort
+    val Star = R.drawable.core_ui_ic_star
+    val SwapHoriz = R.drawable.core_ui_ic_swap_horiz
+    val Unarchive = R.drawable.core_ui_ic_unarchive
+    val Visibility = R.drawable.core_ui_ic_visibility
+    val VisibilityOff = R.drawable.core_ui_ic_visibility_off
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

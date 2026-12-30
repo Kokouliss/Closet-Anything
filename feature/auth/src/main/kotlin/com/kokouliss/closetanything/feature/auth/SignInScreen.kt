@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -52,6 +51,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kokouliss.closetanything.core.ui.component.AppButton
 import com.kokouliss.closetanything.core.ui.component.AnyKindWordmark
 import com.kokouliss.closetanything.core.ui.component.AppLogo
 import com.kokouliss.closetanything.core.ui.component.pageWidth
@@ -113,7 +113,7 @@ internal fun SignInScreen(
                         textAlign = TextAlign.Center,
                     )
                     val signingIn = stringResource(R.string.feature_auth_signing_in)
-                    Button(
+                    AppButton(
                         onClick = onSignInClick,
                         enabled = !uiState.isSigningIn,
                         modifier = Modifier.padding(top = 16.dp).widthIn(max = 360.dp).fillMaxWidth(),
@@ -239,7 +239,7 @@ private fun EmailForm(
                 contentType = if (creating) ContentType.NewPassword else ContentType.Password
             },
         )
-        Button(onClick = submit, enabled = canSubmit, modifier = fieldWidth.padding(top = 8.dp)) {
+        AppButton(onClick = submit, enabled = canSubmit, modifier = fieldWidth.padding(top = 8.dp)) {
             if (uiState.isSigningIn) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))

@@ -23,6 +23,11 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Robolectric's native runtime is a 165 MB file, and Maven Central answers 429 (too many
+        // requests) for it to GitHub's build machines. Google's mirror of Maven Central serves it.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+            content { includeGroup("org.robolectric") }
+        }
         mavenCentral()
     }
 }

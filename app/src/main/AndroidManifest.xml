@@ -32,6 +32,17 @@
                     android:pathPrefix="/join/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!-- A printed label, scanned with the phone's camera. The app's own scheme, so nothing
+                 printed depends on a web address. Keep in step with Label in core/domain. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="l"
+                    android:scheme="closetanything" />
+            </intent-filter>
         </activity>
 
         <!-- Lets AppCompat remember the language chosen in Settings on Android 9 to 12.

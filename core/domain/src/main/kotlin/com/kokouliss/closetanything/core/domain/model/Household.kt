@@ -15,6 +15,11 @@ data class Household(
 data class Member(
     val id: String,
     val name: String,
+    /**
+     * Which of the six pieces of the logo marks this person's things: their place in the order
+     * people joined, so the first six members each have their own.
+     */
+    val piece: Int = 0,
 )
 
 /** Outcome of trying to join a household with an invite code. */

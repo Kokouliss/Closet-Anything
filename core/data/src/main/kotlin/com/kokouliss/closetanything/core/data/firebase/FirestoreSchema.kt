@@ -3,14 +3,17 @@ package com.kokouliss.closetanything.core.data.firebase
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.kokouliss.closetanything.core.domain.model.Household
 import com.kokouliss.closetanything.core.domain.model.ImageData
 import com.kokouliss.closetanything.core.domain.model.MAX_QUANTITY
 import com.kokouliss.closetanything.core.domain.model.Member
 import com.kokouliss.closetanything.core.domain.model.Room
+import com.kokouliss.closetanything.core.domain.model.Season
 import com.kokouliss.closetanything.core.domain.model.Space
 import com.kokouliss.closetanything.core.domain.model.Thing
+import com.kokouliss.closetanything.core.domain.model.ThingList
 
 // Document layout. firebase/firestore.rules validates the same names; change both together.
 //
@@ -19,8 +22,15 @@ import com.kokouliss.closetanything.core.domain.model.Thing
 // households/{householdId}/rooms/{roomId}     name, createdAt
 // households/{householdId}/spaces/{spaceId}   roomId, name, createdAt
 // households/{householdId}/things/{thingId}   name, roomId, spaceId, boxId?, box?, note?, quantity?, tags?[], thumbnail?,
-//                                             createdByName, createdAt. A box is a thing with box = true; its contents carry its id in boxId.
+//                                             createdByName, createdAt, ownerId?, season? ("summer" or "winter"), lentTo?, lentAt?,
+//                                             trashedAt?. A box is a thing with box = true; its contents carry its id in boxId.
+//                                             A thing with trashedAt is in the trash; the phone deletes it for good after 30 days.
 // .../things/{thingId}/photo/full             data (JPEG bytes)
+// households/{householdId}/lists/{listId}     name, thingIds[] (at most 300), checked[], createdByName, createdAt
+//
+// A field added after the first release (ownerId, season, lentTo, lentAt, trashedAt) is written in
+// a write of its own, never together with older fields: where the published rules do not know it
+// yet, only that one write is refused and the rest of the save still lands.
 
 internal object Collections {
     const val HOUSEHOLDS = "households"
@@ -29,6 +39,7 @@ internal object Collections {
     const val SPACES = "spaces"
     const val THINGS = "things"
     const val PHOTO = "photo"
+    const val LISTS = "lists"
 }
 
 /** Id of the single document under a thing's `photo` collection that holds the full photo. */
@@ -53,15 +64,24 @@ internal object Fields {
     const val THUMBNAIL = "thumbnail"
     const val CREATED_BY_NAME = "createdByName"
     const val DATA = "data"
+    const val THING_OWNER_ID = "ownerId"
+    const val SEASON = "season"
+    const val LENT_TO = "lentTo"
+    const val LENT_AT = "lentAt"
+    const val TRASHED_AT = "trashedAt"
+    const val THING_IDS = "thingIds"
+    const val CHECKED = "checked"
 }
 
 internal fun DocumentSnapshot.toHousehold(): Household? {
     if (!exists()) return null
     val ownerId = getString(Fields.OWNER_ID) ?: return null
+    // The order people joined in: each takes the next of the six pieces as their mark.
+    val joined = (get(Fields.MEMBER_IDS) as? List<*>).orEmpty()
     val members = (get(Fields.MEMBERS) as? Map<*, *>).orEmpty()
         .mapNotNull { (id, entry) ->
             val name = (entry as? Map<*, *>)?.get(Fields.NAME) as? String
-            if (id is String && name != null) Member(id, name) else null
+            if (id is String && name != null) Member(id, name, piece = joined.indexOf(id).coerceAtLeast(0)) else null
         }
         .sortedWith(compareByDescending<Member> { it.id == ownerId }.thenBy { it.name.lowercase() })
     return Household(
@@ -97,12 +117,38 @@ internal fun DocumentSnapshot.toThing(): Thing? {
         createdByName = getString(Fields.CREATED_BY_NAME).orEmpty(),
         // A just-added thing has no server time yet; the estimate keeps it in place.
         createdAtMillis = getTimestamp(Fields.CREATED_AT, ServerTimestampBehavior.ESTIMATE)?.toDate()?.time ?: 0L,
+        ownerId = getString(Fields.THING_OWNER_ID),
+        season = Season.of(getString(Fields.SEASON)),
+        lentTo = getString(Fields.LENT_TO),
+        lentAtMillis = getTimestamp(Fields.LENT_AT, ServerTimestampBehavior.ESTIMATE)?.toDate()?.time,
+        trashedAtMillis = getTimestamp(Fields.TRASHED_AT, ServerTimestampBehavior.ESTIMATE)?.toDate()?.time,
+    )
+}
+
+internal fun DocumentSnapshot.toThingList(): ThingList? {
+    if (!exists()) return null
+    return ThingList(
+        id = id,
+        name = getString(Fields.NAME).orEmpty(),
+        thingIds = (get(Fields.THING_IDS) as? List<*>).orEmpty().filterIsInstance<String>(),
+        checked = (get(Fields.CHECKED) as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
+        createdByName = getString(Fields.CREATED_BY_NAME).orEmpty(),
+        createdAtMillis = getTimestamp(Fields.CREATED_AT, ServerTimestampBehavior.ESTIMATE)?.toDate()?.time ?: 0L,
     )
 }
 
 internal fun FirebaseFirestore.household(householdId: String): DocumentReference = collection(Collections.HOUSEHOLDS).document(householdId)
 
 internal fun DocumentReference.fullPhoto(): DocumentReference = collection(Collections.PHOTO).document(FULL_PHOTO_ID)
+
+/** Puts things in the trash, in batches under Firestore's 500-write limit. They keep their photos. */
+internal fun FirebaseFirestore.trashThings(things: List<DocumentReference>) {
+    things.chunked(400).forEach { chunk ->
+        val batch = batch()
+        chunk.forEach { batch.update(it, Fields.TRASHED_AT, FieldValue.serverTimestamp()) }
+        batch.commit().logFailure("move things to the trash")
+    }
+}
 
 /** Deletes things together with their photos, in batches under Firestore's 500-write limit. */
 internal fun FirebaseFirestore.deleteThings(things: List<DocumentReference>) {
