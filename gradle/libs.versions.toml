@@ -30,6 +30,10 @@ targetSdk = "37"
 truth = "1.4.5"
 turbine = "1.2.1"
 zxing = "3.5.3"
+# Screens drawn to PNG on the JVM: one test per @Preview, in light, dark and Greek.
+robolectric = "4.18.1"
+roborazzi = "1.81.0"
+composablePreviewScanner = "0.9.3"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
@@ -65,6 +69,11 @@ hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi-compose-preview-scanner-support = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
+roborazzi-gradlePlugin = { group = "io.github.takahirom.roborazzi", name = "roborazzi-gradle-plugin", version.ref = "roborazzi" }
+composable-preview-scanner = { group = "io.github.sergio-sastre.ComposablePreviewScanner", name = "android", version.ref = "composablePreviewScanner" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 kotlin-composeGradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
@@ -105,5 +114,7 @@ app-android-feature = { id = "app.android.feature" }
 app-android-library = { id = "app.android.library" }
 app-android-library-compose = { id = "app.android.library.compose" }
 app-android-lint = { id = "app.android.lint" }
+app-android-screenshots = { id = "app.android.screenshots" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 app-hilt = { id = "app.hilt" }
 app-jvm-library = { id = "app.jvm.library" }
