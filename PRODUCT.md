@@ -47,7 +47,7 @@ Tools and the garage. Christmas decorations and camping gear. A house move, with
 | Lead colour | The green of the triangle, `#5E7A33`. | Panos, his palette file |
 | Accounts | Its own Firebase project, `closet-anything`. | Panos, 25 November 2026 |
 | Audience | Private use first: him, family and friends. | Panos, across the family |
-| Application id | **Open.** It is `com.kokouliss.closetanything` today. Shelf, Vault and Cookbook moved to `com.<app>anything.app`. It cannot change after a Play upload. | Open |
+| Application id | `com.closetanything.app`, like Shelf, Vault and Cookbook. It can never change after a Play upload. The code's packages keep the name `com.kokouliss.closetanything`. | Panos, 30 December 2026 |
 | Sharing | Shared households with invites. | Panos, 25 November 2026 |
 
 ## Offered and not built

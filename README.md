@@ -27,7 +27,7 @@ The app stores everything in a Firebase project that you own. The free Spark pla
 3. Go to **Build > Firestore Database** and create a database in **production mode**. Choose a location close to you, for example `eur3 (Europe)`. The location cannot be changed later.
 4. In Firestore, open the **Rules** tab, replace the text with the contents of `firebase/firestore.rules`, and press **Publish**. Without this step the app cannot read or write anything. Repeat this step whenever `firebase/firestore.rules` changes.
 5. Go to **Project settings > Your apps**, add an **Android app**, and enter:
-   - Package name: `com.kokouliss.closetanything`
+   - Package name: `com.closetanything.app`. This is the app's id. The code's own packages begin with `com.kokouliss.closetanything`, which Firebase and Google Play never see.
    - SHA-1: `5E:BF:9C:15:BD:EF:A2:D2:88:F0:B2:39:01:8C:A5:5A:48:5E:2A:E8`. The console calls this field optional, but Google sign-in does not work without it. To add it later, open **Project settings > Your apps**, pick the Android app and press **Add fingerprint**.
 6. Download `google-services.json` and put it in the `app` folder, so the file is `app/google-services.json`. Do this after step 2, because the file must contain the Google sign-in client id. The file is ignored by git on purpose.
 7. For the GitHub builds, add the same file as a repository secret named `GOOGLE_SERVICES_JSON` (its whole text) under **Settings → Secrets and variables → Actions**.
@@ -38,7 +38,7 @@ If you choose a Google account and land back on the sign-in screen, the SHA-1 is
 
 ### Invite links
 
-The invite link and the QR code point at `https://closet-anything.web.app/join/<code>`. Scanned from inside the app, the QR code joins right away. For the link to open the app when tapped in a chat or scanned with the phone's camera, a site at that host has to vouch for the app, as List Anything's `firebase/hosting` does: a Firebase Hosting site with `.well-known/assetlinks.json` for the package `com.kokouliss.closetanything` and the signing key's SHA-256. If your Firebase project gets another hosting domain, change the host in `InviteCode` (core/domain) and in `app/src/main/AndroidManifest.xml` together.
+The invite link and the QR code point at `https://closet-anything.web.app/join/<code>`. Scanned from inside the app, the QR code joins right away. For the link to open the app when tapped in a chat or scanned with the phone's camera, a site at that host has to vouch for the app, as List Anything's `firebase/hosting` does: a Firebase Hosting site with `.well-known/assetlinks.json` for the package `com.closetanything.app` and the signing key's SHA-256. If your Firebase project gets another hosting domain, change the host in `InviteCode` (core/domain) and in `app/src/main/AndroidManifest.xml` together.
 
 ## Download
 
