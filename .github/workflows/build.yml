@@ -1,9 +1,12 @@
 # Every pull request and every merge to main runs the unit tests, compares the drawn screens, lints,
-# tests the Firestore rules and builds the debug APK (signed
-# with app/debug.keystore, so Google sign-in accepts it), then puts it on a release page: a
-# pre-release "pr-<number>" while a pull request is open, a numbered release after each merge. The
-# newest merged build is always at
-# https://github.com/Kokouliss/Closet-Anything/releases/latest
+# tests the Firestore rules and builds the app, then puts it on a release page: a pre-release
+# "pr-<number>" while a pull request is open, a numbered release after each merge. The newest merged
+# build is always at https://github.com/Kokouliss/Closet-Anything/releases/latest
+#
+# A pull request builds the debug APK (signed with app/debug.keystore, so Google sign-in accepts it).
+# A merge to main with the four signing secrets (see "Signing key" in the README) builds the
+# optimized release APK and closet-anything-<version>.aab, the bundle Google Play takes; without the
+# secrets it builds the debug APK like a pull request.
 name: Build
 
 on:
@@ -21,7 +24,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  VERSION: 0.1.${{ github.run_number }}
+  VERSION: 1.0.${{ github.run_number }}
 
 jobs:
   build:
@@ -47,15 +50,36 @@ jobs:
 
       # app/build.gradle.kts reads GITHUB_RUN_NUMBER for the version, so each build installs over the one before.
       # verifyRoborazziDebug draws every screen and compares it with its picture in src/test/screenshots.
-      - name: Test, compare the drawn screens, lint and build the debug app
-        run: ./gradlew --continue testDebugUnitTest :core:domain:test verifyRoborazziDebug :app:lintDebug :app:assembleDebug
+      - name: Test, compare the drawn screens and lint
+        run: ./gradlew --continue testDebugUnitTest :core:domain:test verifyRoborazziDebug :app:lintDebug
 
-      - name: Upload the installable APK
+      # With the real signing key a merge to main is the optimized release build plus the bundle Google
+      # Play takes. Pull requests, and main without the key, hand out the debug app signed with the
+      # shared debug key.
+      - name: Build the app
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.RELEASE_KEYSTORE_BASE64 || '' }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          mkdir -p out
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+            ./gradlew :app:assembleRelease :app:bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk out/closet-anything.apk
+            cp app/build/outputs/bundle/release/app-release.aab out/closet-anything.aab
+          else
+            ./gradlew :app:assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk out/closet-anything.apk
+          fi
+
+      - name: Upload the installable app
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: closet-anything-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: closet-anything-app
+          path: out/
           if-no-files-found: ignore
           # Only the release job below needs this copy. Kept for the default 90 days, such copies
           # fill the account's artifact storage, and then no build can upload at all.
@@ -94,7 +118,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: closet-anything-debug-apk
+          name: closet-anything-app
 
       - name: Publish the release
         env:
@@ -128,7 +152,13 @@ jobs:
             apk="closet-anything-$VERSION.apk"
             kind=--latest
           fi
-          mv ./*.apk "$apk"
+          mv closet-anything.apk "$apk"
+          files="$apk"
+          # The bundle exists only for a main build with the signing key.
+          if [ -f closet-anything.aab ]; then
+            mv closet-anything.aab "closet-anything-$VERSION.aab"
+            files="$files closet-anything-$VERSION.aab"
+          fi
           # Deleting first makes a re-run, or a new push to the pull request, replace the release.
           gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
-          gh release create "$tag" "$apk" --target "$target" --title "$title" --notes "$notes" "$kind"
+          gh release create "$tag" $files --target "$target" --title "$title" --notes "$notes" "$kind"

@@ -54,11 +54,22 @@ The invite link and the QR code point at `https://closet-anything.web.app/join/<
 Every pull request and every merge to `main` builds the app and puts it on the [Releases](https://github.com/Kokouliss/Closet-Anything/releases) page. Open the page on an Android phone (Android 9 or newer), download the `.apk` and open it to install, allowing installs from the browser when Android asks.
 
 - While a pull request is open it has a pre-release named **PR #number**, replaced each time the pull request changes.
-- When it is merged, that pre-release goes away and a numbered release (`v0.1.<build>`) takes its place. The [latest release](https://github.com/Kokouliss/Closet-Anything/releases/latest) is always the newest merged build.
+- When it is merged, that pre-release goes away and a numbered release (`v1.0.<build>`) takes its place. The [latest release](https://github.com/Kokouliss/Closet-Anything/releases/latest) is always the newest merged build.
 
 Every build has a higher build number than the one before and the same signing key, so it installs over the one you have. The build number is also the app's version, so a crash report in the Firebase console (Crashlytics) names the build it came from.
 
-Until a real signing key is set up (as in List Anything's README, under "Signing key"), downloads are signed with the shared debug key, which is fine for trying the app out but not for the Play Store.
+Until the signing key below is set up, downloads are signed with the shared debug key, which is fine for trying the app out but not for the Play Store.
+
+## Signing key (once, before the Play Store)
+
+Downloads are signed with the shared debug key from `app/debug.keystore`, which anyone can read. For the Play Store, and so that nobody else can build an "update" that installs over the app, the builds on `main` need a key of your own. The AnyKind apps share one upload key (List Anything's), so there is nothing new to make:
+
+1. In the GitHub repository go to **Settings → Secrets and variables → Actions** and add the same four repository secrets as in List Anything: `RELEASE_KEYSTORE_BASE64` (the keystore file as text: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("list-anything.keystore"))` in PowerShell), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. From the next merge to `main` on, the release page carries the optimized release build signed with this key and `closet-anything-1.0.<build>.aab`, the file you upload to Google Play. Pull requests keep building the debug app.
+2. Print the key's fingerprints with `keytool -list -v -keystore list-anything.keystore -alias <the alias>`. Add the **SHA-1** in the Firebase console under Project settings → Your apps → `com.closetanything.app` → Add fingerprint, or Google sign-in refuses the new build.
+3. After the first upload to Google Play, open **Test and release → App integrity → App signing** in the Play Console and add **that** key's SHA-1 to Firebase in the same way. Google signs what people install from the Play Store with its own key, so without it Google sign-in works in the downloads and fails in the store copy.
+4. An app signed with a new key does not install over the old one: remove the debug-signed copy once and install the new download.
+
+Keep the keystore file and both passwords somewhere safe, such as a password manager. Without them the app can never be updated on the Play Store again. `store/PLAY-STORE.md` has the whole road to the store, and `store/` the listing texts and graphics.
 
 ## Build and run
 

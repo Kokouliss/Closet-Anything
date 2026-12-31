@@ -29,7 +29,7 @@ android {
         // upload. The namespace above and the code's packages keep their older name.
         applicationId = "com.closetanything.app"
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = "1.0.$buildNumber"
     }
 
     signingConfigs {
@@ -49,6 +49,10 @@ android {
             }
         }
     }
+
+    // Play would otherwise install only the phone's language, and the Greek or English choice in
+    // Settings would show nothing. Both languages travel with every install (as in Shelf and Vault).
+    bundle { language { enableSplit = false } }
 
     buildTypes {
         release {
