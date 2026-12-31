@@ -577,7 +577,8 @@ internal fun inGreek() = LocalResources.current.configuration.locales[0].languag
 internal fun sampleHousehold(greek: Boolean = false): HouseholdUiState.Ready {
     fun s(en: String, el: String) = if (greek) el else en
     val day = 24 * 60 * 60 * 1000L
-    val now = System.currentTimeMillis()
+    // Half a day past the mark, so the screen's own clock read a moment later never lands on the other side of a day.
+    val now = System.currentTimeMillis() - day / 2
     val panos = s("Panos", "Πάνος")
     val maria = s("Maria", "Μαρία")
     fun thing(id: String, name: String, space: String, room: String = "r1") =
