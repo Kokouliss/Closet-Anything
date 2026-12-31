@@ -11,6 +11,7 @@ Everything the store listing needs, so that the upload is a copy-and-paste job. 
 | `graphics/feature-graphic-en.png`, `-el.png` | 1024 by 500 | Feature graphic (English), and the Greek one under the Greek translation |
 | `graphics/phone/en/*.png`, `phone/el/*.png` | Six phone screenshots per language, 1080 by 1920 | Phone screenshots |
 | `forms/data-safety.md` | Every answer of the Data safety form, taken from the code | Monitor and improve → Policy and programs → App content → Data safety |
+| `forms/data-safety.csv` | The same answers in Play's import format | App content → Data safety → Import from CSV |
 | `forms/app-content.md` | The other App content answers: access for reviewers, ads, content rating, target audience, category, contact | App content, one card each |
 | `legal/privacy-policy.md`, `legal/delete-account.md` | The two pages for anykind-apps.com, English first and Greek below | The site, then the Privacy policy and Data deletion fields of App content |
 

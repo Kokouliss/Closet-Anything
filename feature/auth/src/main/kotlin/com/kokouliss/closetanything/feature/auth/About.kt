@@ -32,10 +32,9 @@ private const val APP_PAGE_URL = "https://anykind-apps.com/apps/closet-anything/
 
 /**
  * What the app keeps and how an account is deleted, in English and, after the anchor, in Greek.
- * Null until the page is on the site (checked 30 December 2026: not yet), and Settings shows no row
- * for it meanwhile. It will be https://anykind-apps.com/closet-anything-privacy/, like the siblings'.
+ * Live since 31 December 2026; Settings shows the Privacy policy row while this is not null.
  */
-internal val PRIVACY_URL: String? = null
+internal val PRIVACY_URL: String? = "https://anykind-apps.com/closet-anything-privacy/"
 
 /**
  * The build number of the installed app: the number of the GitHub run that built it, "Build N" on

@@ -24,7 +24,7 @@ The app does not use your location, your contacts or an advertising id. It shows
 
 ### Where it is kept, and who sees it
 
-Your account and your households are stored with Google Firebase (Authentication, Firestore and Crashlytics), which processes them for the app under Google's terms. Data is encrypted on its way to and from your phone, and Firebase's rules let only the members of a household read or write what is in it. A copy stays on your phone so the app works without a signal and catches up later. Apart from these services, nobody gets your data.
+Your account and your households are stored with Google Firebase (Authentication, Firestore and Crashlytics), which processes them for the app under [Google's terms](https://firebase.google.com/support/privacy). Data is encrypted on its way to and from your phone, and Firebase's rules let only the members of a household read or write what is in it. A copy stays on your phone so the app works without a signal and catches up later. Apart from these services, nobody gets your data.
 
 ### How long
 
@@ -32,7 +32,7 @@ As long as you keep your account and stay in the household. The Trash keeps a de
 
 ### Your choices
 
-- Delete your account in the app: tap the gear at the top right of the first page to open Settings, then Delete account at the end. Or ask by email.
+- Delete your account in the app: tap the gear at the top right of the first page to open Settings, then Delete account at the end. Or [ask by email](https://anykind-apps.com/closet-delete-account/).
 - Leave a household without deleting your account: Members on the first page, then Leave.
 - Take a copy of everything any time: the menu of the first page > Export as CSV. Or ask for a copy, or for a correction, at info@anykind-apps.com.
 
@@ -60,7 +60,7 @@ The app is not meant for children under 13. If this policy changes, this page sh
 
 ### Πού φυλάσσονται και ποιος τα βλέπει
 
-Ο λογαριασμός και τα νοικοκυριά σου φυλάσσονται στο Google Firebase (Authentication, Firestore και Crashlytics), που τα επεξεργάζεται για την εφαρμογή με τους όρους της Google. Τα δεδομένα ταξιδεύουν κρυπτογραφημένα από και προς το κινητό σου, και οι κανόνες του Firebase αφήνουν μόνο τα μέλη ενός νοικοκυριού να διαβάζουν ή να γράφουν ό,τι έχει μέσα. Ένα αντίγραφο μένει στο κινητό σου, ώστε η εφαρμογή να δουλεύει χωρίς σήμα και να συγχρονίζεται μετά. Εκτός από αυτές τις υπηρεσίες, κανείς δεν παίρνει τα δεδομένα σου.
+Ο λογαριασμός και τα νοικοκυριά σου φυλάσσονται στο Google Firebase (Authentication, Firestore και Crashlytics), που τα επεξεργάζεται για την εφαρμογή με τους [όρους της Google](https://firebase.google.com/support/privacy). Τα δεδομένα ταξιδεύουν κρυπτογραφημένα από και προς το κινητό σου, και οι κανόνες του Firebase αφήνουν μόνο τα μέλη ενός νοικοκυριού να διαβάζουν ή να γράφουν ό,τι έχει μέσα. Ένα αντίγραφο μένει στο κινητό σου, ώστε η εφαρμογή να δουλεύει χωρίς σήμα και να συγχρονίζεται μετά. Εκτός από αυτές τις υπηρεσίες, κανείς δεν παίρνει τα δεδομένα σου.
 
 ### Για πόσο
 
@@ -68,7 +68,7 @@ The app is not meant for children under 13. If this policy changes, this page sh
 
 ### Οι επιλογές σου
 
-- Διαγραφή λογαριασμού μέσα στην εφαρμογή: πάτησε το γρανάζι πάνω δεξιά στην πρώτη σελίδα για να ανοίξεις τις Ρυθμίσεις, και μετά Διαγραφή λογαριασμού στο τέλος. Ή ζήτησέ το με email.
+- Διαγραφή λογαριασμού μέσα στην εφαρμογή: πάτησε το γρανάζι πάνω δεξιά στην πρώτη σελίδα για να ανοίξεις τις Ρυθμίσεις, και μετά Διαγραφή λογαριασμού στο τέλος. Ή [ζήτησέ το με email](https://anykind-apps.com/closet-delete-account/#el).
 - Αποχώρηση από ένα νοικοκυριό χωρίς διαγραφή λογαριασμού: Μέλη στην πρώτη σελίδα, και μετά Αποχώρηση.
 - Πάρε αντίγραφο των πάντων όποτε θέλεις: το μενού της πρώτης σελίδας > Εξαγωγή σε CSV. Ή ζήτησε αντίγραφο, ή διόρθωση, στο info@anykind-apps.com.
 

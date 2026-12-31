@@ -53,7 +53,7 @@ No to each. Health: "My app does not have any health features."
 
 ## Privacy policy
 
-`https://anykind-apps.com/closet-anything-privacy/` (once the page is live; the field refuses an address that does not answer).
+`https://anykind-apps.com/closet-anything-privacy/` (live since 31 December 2026).
 
 ## Advertising ID
 

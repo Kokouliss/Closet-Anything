@@ -1,5 +1,7 @@
 # Data safety form, from the code
 
+**`data-safety.csv` beside this file is the whole form, filled:** Play Console → App content → Data safety → Import from CSV. It was made from Play's own export of 31 December 2026 (782 rows) with every answer below; the import overwrites what the form holds.
+
 Wording of 31 December 2026, for the app as merged on `main` that day. Every answer below comes from what the code does: `core/data` (Firebase Auth, Firestore, Crashlytics), `feature/household` (photos through Android's own camera and picker, the Google Play services code scanner) and `feature/auth` (the log, Write to us). When a feature changes what the app keeps, change this file, `legal/privacy-policy.md` and the content rating answers in the same pull request.
 
 ## Overview questions
@@ -25,7 +27,7 @@ Nothing is **shared**: Firebase (Google) processes the data for the app under Go
 | Personal info | User IDs | Yes | No | Required | Account management, App functionality | The Firebase account id, as owner and member ids. |
 | Photos and videos | Photos | Yes | No | Optional | App functionality | A thing's photo, shrunk on the phone and stored in Firestore under the thing. A thing can have no photo. Videos: no. |
 | App activity | Other user-generated content | Yes | No | Required | App functionality | Names, notes, tags, quantities, seasons and owners of things; rooms, spaces, boxes, lists; the name typed for whoever has a lent thing; the household's name. |
-| App info and performance | Crash logs | Yes | No | Required | Analytics (crash reporting), App functionality | Firebase Crashlytics: a stack trace, the phone model, the Android version, the build number. Kept 90 days by Crashlytics. |
+| App info and performance | Crash logs | Yes | No | Required | Analytics | Firebase Crashlytics: a stack trace, the phone model, the Android version, the build number. Kept 90 days by Crashlytics. |
 | Device or other IDs | Device or other IDs | Yes | No | Required | Analytics | The Firebase installation id that Crashlytics attaches to a report. No advertising id. |
 
 **Not collected:** location, contacts, financial info, health, messages, audio, files and documents, calendar, web browsing history, app interactions, in-app search history (search runs on the phone and sends nothing), installed apps, videos. The app asks for no permission beyond the internet (and the network state); photos come through Android's own camera and photo picker, and QR codes through the Google Play services scanner, which runs the camera itself and hands the app only the text of the code.
