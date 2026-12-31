@@ -17,7 +17,7 @@ Earliest realistic day on the store: about four weeks after the first phone test
 ## 1. Before the first upload: what cannot be undone
 
 - **The application id is `com.closetanything.app`** (Panos, 30 December 2026). The first upload fixes it forever. Firebase and Play see this id; the code's packages keep `com.kokouliss.closetanything`, which nobody sees.
-- **The version code is the GitHub run number** and the version name is `1.0.<run>` from this pull request on. A number uploaded once is used up, even if that upload is thrown away. Never make a release by hand; merge, and let the build count.
+- **The version code is the GitHub run number** and the version name is `1.1.<run>` from this pull request on. A number uploaded once is used up, even if that upload is thrown away. Never make a release by hand; merge, and let the build count.
 - **There are three signing keys,** and Google sign-in fails on whichever one Firebase does not know:
   1. The debug key in `app/debug.keystore`, SHA-1 `5E:BF:9C:15:BD:EF:A2:D2:88:F0:B2:39:01:8C:A5:5A:48:5E:2A:E8`. Pull-request builds and `main` without secrets use it.
   2. The upload key: List Anything's keystore, reused across the family (his words). Section 2.
@@ -34,12 +34,12 @@ Earliest realistic day on the store: about four weeks after the first phone test
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\list-anything.keystore")) | Set-Clipboard
    ```
    then paste the clipboard into `RELEASE_KEYSTORE_BASE64`. The alias is the one inside that keystore (`list-anything` if it was made as its README says).
-2. **Merge this pull request.** The next build of `main` puts `closet-anything-1.0.<run>.apk` (signed with the upload key) and **`closet-anything-1.0.<run>.aab`** on the release page. The `.aab` is the file Play takes. If the release page shows no `.aab`, a secret is missing or wrong: the build then falls back to the debug app without failing.
+2. **Merge this pull request.** The next build of `main` puts `closet-anything-1.1.<run>.apk` (signed with the upload key) and **`closet-anything-1.1.<run>.aab`** on the release page. The `.aab` is the file Play takes. If the release page shows no `.aab`, a secret is missing or wrong: the build then falls back to the debug app without failing.
 3. **Put the upload key's fingerprints into Firebase** (section 1). Print them with keytool, which Android Studio brings along:
    ```
    & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore "C:\path\to\list-anything.keystore" -alias list-anything
    ```
-4. **Check what signed the build:** `keytool -printcert -jarfile closet-anything-1.0.<run>.apk` must show the same SHA-1.
+4. **Check what signed the build:** `keytool -printcert -jarfile closet-anything-1.1.<run>.apk` must show the same SHA-1.
 5. **Phones with a debug-signed copy** cannot update to the new one: remove the app once and install the new download. The data is in the account, so nothing is lost.
 
 ## 3. Legal pages on anykind-apps.com and the privacy link
@@ -73,7 +73,7 @@ Earliest realistic day on the store: about four weeks after the first phone test
 
 ## 6. Internal test, closed test for 14 days, then production
 
-1. **Internal testing** (minutes, no review): **Test and release → Testing → Internal testing**. On **Testers**, create an email list "Family" with your addresses and save. On **Releases**, **Create new release**; under App integrity accept the **Google-generated key** (Play App Signing); upload `closet-anything-1.0.<run>.aab`; keep the release name; paste the block from `listing/release-notes.md`; **Next**, **Save**, **Review release**, **Start rollout to Internal testing**. Copy the **Join on the web** link from the Testers tab; each tester opens it, accepts, then installs from Play.
+1. **Internal testing** (minutes, no review): **Test and release → Testing → Internal testing**. On **Testers**, create an email list "Family" with your addresses and save. On **Releases**, **Create new release**; under App integrity accept the **Google-generated key** (Play App Signing); upload `closet-anything-1.1.<run>.aab`; keep the release name; paste the block from `listing/release-notes.md`; **Next**, **Save**, **Review release**, **Start rollout to Internal testing**. Copy the **Join on the web** link from the Testers tab; each tester opens it, accepts, then installs from Play.
 2. **Right after the first upload:** **Test and release → App integrity → App signing**, copy the **SHA-1 of the app signing key certificate** (and the SHA-256) into Firebase as in section 1. Without it Google sign-in works in the GitHub download and fails in the Play copy, and only there.
 3. Remove the GitHub copy from the phone before installing the Play copy: two signers, Android refuses to update one with the other. Then try Google sign-in in the Play copy.
 4. **Closed testing:** **Testing → Closed testing**, the default **Alpha** track. **Testers:** an email list with at least 12 Google accounts (family, friends, colleagues; each opens the opt-in link, accepts and installs). **Create new release** → **Add from library** picks the bundle already uploaded → **Review and roll out**. A closed-test release goes through Google's review first (hours to a few days).
@@ -95,7 +95,7 @@ Earliest realistic day on the store: about four weeks after the first phone test
 
 1. Install the newest GitHub build on the phone and try the five untried things (section 1). Say what fails.
 2. Firebase: add the debug SHA-1 to `com.closetanything.app` if it is missing; run `firebase deploy` in `firebase/`.
-3. GitHub: add the four signing secrets; merge this pull request; confirm `closet-anything-1.0.<run>.aab` on the release page.
+3. GitHub: add the four signing secrets; merge this pull request; confirm `closet-anything-1.1.<run>.aab` on the release page.
 4. Firebase: add the upload key's SHA-1 and SHA-256.
 5. Site: done. Both legal pages are live and `PRIVACY_URL` points at the privacy page.
 6. Play Console: create the app; fill App content from `forms/`; fill the listing from `listing/` and `graphics/`, English then Greek.

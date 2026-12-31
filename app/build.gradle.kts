@@ -29,7 +29,7 @@ android {
         // upload. The namespace above and the code's packages keep their older name.
         applicationId = "com.closetanything.app"
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionName = "1.1.$buildNumber"
     }
 
     signingConfigs {
