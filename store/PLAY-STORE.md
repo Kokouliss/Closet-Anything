@@ -69,9 +69,8 @@ Earliest realistic day on the store: about four weeks after the first phone test
 
 1. **Grow users → Store presence → Main store listing.** Paste the title, the short description and the full description from `listing/en.md`. Upload `graphics/icon-512.png`, `graphics/feature-graphic-en.png`, then the six phone screenshots from `graphics/phone/en/` in their numbered order, and give each its line from `listing/alt-text.md`. Tablet screenshots are optional; without them Play may label the app as made for phones on tablets, which is true.
 2. **Manage translations → Add translations → Greek (el-GR)**, then paste `listing/el.md`, upload `feature-graphic-el.png` and `graphics/phone/el/`, with the Greek alt text.
-3. **Known wart:** the Greek screenshots show Greek buttons but the sample things are in English (Bedroom, Drill), because the drawn screens have one set of sample data. Redrawing them with Greek sample data is a small separate pull request; say so if you want it before the store opens.
-4. The pictures follow Google's guide: no Play badges, no "Best", "#1", "Free" or time-limited words, nothing important near the edges. They follow the family's style: a flat field of the app's green, a white Literata headline (white on this green reads at 4.9 to 1), tilted app cards, no drawn phone.
-5. **Save.** Play checks the sizes and counts on the spot.
+3. The pictures follow Google's guide: no Play badges, no "Best", "#1", "Free" or time-limited words, nothing important near the edges. They follow the family's style: a flat field of the app's green, a white Literata headline (white on this green reads at 4.9 to 1), tilted app cards, no drawn phone.
+4. **Save.** Play checks the sizes and counts on the spot.
 
 ## 6. Internal test, closed test for 14 days, then production
 

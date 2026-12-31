@@ -311,9 +311,10 @@ private fun SpaceMenu(onSelect: (SpaceDialog) -> Unit) {
     }
 }
 
-/** Sample data for the previews and the drawn screens. */
-internal fun sampleSpace(): SpaceUiState.Ready {
-    val home = sampleHousehold()
+/** Sample data for the previews and the drawn screens, with Greek names when [greek]. */
+internal fun sampleSpace(greek: Boolean = false): SpaceUiState.Ready {
+    fun s(en: String, el: String) = if (greek) el else en
+    val home = sampleHousehold(greek)
     val space = home.spaces.first { it.id == "s4" }
     return SpaceUiState.Ready(
         householdId = home.household.id,
@@ -321,7 +322,10 @@ internal fun sampleSpace(): SpaceUiState.Ready {
         space = space,
         box = null,
         things = home.things.filter { it.spaceId == space.id && it.boxId == null } +
-            Thing("t8", "Sleeping bags", "r2", "s4", null, false, "The two green ones", 2, listOf("camping"), null, "Maria", 0, ownerId = "u2"),
+            Thing(
+                "t8", s("Sleeping bags", "Υπνόσακοι"), "r2", "s4", null, false, s("The two green ones", "Οι δύο πράσινοι"), 2,
+                home.things.first { it.id == "t7" }.tags, null, home.household.members.first { it.id == "u2" }.name, 0, ownerId = "u2",
+            ),
         boxCounts = mapOf("b1" to 1),
         members = home.household.members,
     )
@@ -332,6 +336,6 @@ internal fun sampleSpace(): SpaceUiState.Ready {
 @Composable
 private fun SpaceScreenPreview() {
     ClosetAnythingTheme {
-        SpaceScreen(sampleSpace(), SnackbarHostState(), onBack = {}, onOpen = {}, onRenameSpace = {}, onDeleteSpace = {})
+        SpaceScreen(sampleSpace(inGreek()), SnackbarHostState(), onBack = {}, onOpen = {}, onRenameSpace = {}, onDeleteSpace = {})
     }
 }

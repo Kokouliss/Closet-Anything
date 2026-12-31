@@ -253,21 +253,21 @@ private fun ThingMenu(canList: Boolean, onSelect: (ThingDialog) -> Unit, onDelet
     }
 }
 
-/** Sample data for the previews and the drawn screens. */
-internal fun sampleThing(): ThingUiState.Ready {
-    val home = sampleHousehold()
+/** Sample data for the previews and the drawn screens, with Greek names when [greek]. */
+internal fun sampleThing(greek: Boolean = false): ThingUiState.Ready {
+    val home = sampleHousehold(greek)
     return ThingUiState.Ready(
         thing = home.things.first { it.id == "t6" },
         roomId = "r2",
         spaceId = "s5",
         boxId = null,
-        path = listOf("Storage", "Toolbox"),
+        path = listOf(home.rooms.first { it.id == "r2" }.name, home.spaces.first { it.id == "s5" }.name),
         destinations = emptyList(),
         canBeBox = false,
         members = home.household.members,
         lists = home.lists,
         things = home.things,
-        knownTags = listOf("ski", "camping", "christmas"),
+        knownTags = home.things.flatMap { it.tags }.distinct(),
     )
 }
 
@@ -276,6 +276,6 @@ internal fun sampleThing(): ThingUiState.Ready {
 @Composable
 private fun ThingScreenPreview() {
     ClosetAnythingTheme {
-        ThingScreen(sampleThing(), photo = null, round = 0, snackbarHostState = SnackbarHostState(), onBack = {}, actions = ThingActions())
+        ThingScreen(sampleThing(inGreek()), photo = null, round = 0, snackbarHostState = SnackbarHostState(), onBack = {}, actions = ThingActions())
     }
 }

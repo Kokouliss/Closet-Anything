@@ -53,6 +53,20 @@ jobs:
       - name: Test, compare the drawn screens and lint
         run: ./gradlew --continue testDebugUnitTest :core:domain:test verifyRoborazziDebug :app:lintDebug
 
+      # When a drawn screen no longer matches its picture, the new drawing and the side-by-side diff are kept
+      # for a day, so the change can be looked at and the picture in src/test/screenshots updated from it.
+      - name: Keep the redrawn screens when they differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drawn-screens
+          path: |
+            **/build/outputs/roborazzi/
+            **/src/test/screenshots/*_actual.png
+            **/src/test/screenshots/*_compare.png
+          if-no-files-found: ignore
+          retention-days: 1
+
       # With the real signing key a merge to main is the optimized release build plus the bundle Google
       # Play takes. Pull requests, and main without the key, hand out the debug app signed with the
       # shared debug key.

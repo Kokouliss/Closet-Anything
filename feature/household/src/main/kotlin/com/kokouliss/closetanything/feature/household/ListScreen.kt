@@ -305,19 +305,20 @@ private fun ListPageMenu(canUntick: Boolean, onUncheckAll: () -> Unit, onRename:
     }
 }
 
-/** Sample data for the previews and the drawn screens. [done]: everything ticked. */
-internal fun sampleList(done: Boolean = false): ListUiState.Ready {
-    val home = sampleHousehold()
+/** Sample data for the previews and the drawn screens. [done]: everything ticked. [greek]: Greek names. */
+internal fun sampleList(done: Boolean = false, greek: Boolean = false): ListUiState.Ready {
+    val home = sampleHousehold(greek)
     val things = home.things.associateBy { it.id }
-    fun stop(vararg path: String, ids: List<String>) = Stop(path.toList(), ids.mapNotNull(things::get))
+    fun stop(room: String, space: String, ids: List<String>) =
+        Stop(listOf(home.rooms.first { it.id == room }.name, home.spaces.first { it.id == space }.name), ids.mapNotNull(things::get))
     val ids = listOf("t1", "t2", "t6", "t7")
     return ListUiState.Ready(
-        list = ThingList("l1", "Ski trip", ids, if (done) ids.toSet() else setOf("t1"), "Panos", 0),
+        list = home.lists.first { it.id == "l1" }.copy(thingIds = ids, checked = if (done) ids.toSet() else setOf("t1")),
         stops = listOf(
-            stop("Bedroom", "Chest of drawers", ids = listOf("t2")),
-            stop("Bedroom", "Wardrobe", ids = listOf("t1")),
-            stop("Storage", "Toolbox", ids = listOf("t6")),
-            stop("Storage", "Top shelf", ids = listOf("t7")),
+            stop("r1", "s2", ids = listOf("t2")),
+            stop("r1", "s1", ids = listOf("t1")),
+            stop("r2", "s5", ids = listOf("t6")),
+            stop("r2", "s4", ids = listOf("t7")),
         ),
         ticked = if (done) ids.size else 1,
         total = ids.size,
@@ -329,7 +330,7 @@ internal fun sampleList(done: Boolean = false): ListUiState.Ready {
 @Composable
 private fun ListScreenPreview() {
     ClosetAnythingTheme {
-        ListScreen(sampleList(), onBack = {}, onCheck = { _, _ -> }, onSetOnList = { _, _ -> }, onUncheckAll = {}, onRename = {}, onShare = {})
+        ListScreen(sampleList(greek = inGreek()), onBack = {}, onCheck = { _, _ -> }, onSetOnList = { _, _ -> }, onUncheckAll = {}, onRename = {}, onShare = {})
     }
 }
 
@@ -339,7 +340,7 @@ private fun ListScreenPreview() {
 private fun ListDonePreview() {
     ClosetAnythingTheme {
         ListScreen(
-            sampleList(done = true), onBack = {}, onCheck = { _, _ -> }, onSetOnList = { _, _ -> }, onUncheckAll = {}, onRename = {}, onShare = {},
+            sampleList(done = true, greek = inGreek()), onBack = {}, onCheck = { _, _ -> }, onSetOnList = { _, _ -> }, onUncheckAll = {}, onRename = {}, onShare = {},
             earnedAtStart = true,
         )
     }

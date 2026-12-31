@@ -569,35 +569,43 @@ private fun HouseholdMenu(
     }
 }
 
-/** Sample data for the previews and the drawn screens. */
-internal fun sampleHousehold(): HouseholdUiState.Ready {
+/** True while a preview or a drawn screen renders in Greek, so the sample names below follow the strings. */
+@Composable
+internal fun inGreek() = LocalContext.current.resources.configuration.locales[0].language == "el"
+
+/** Sample data for the previews and the drawn screens, with Greek names when [greek]. */
+internal fun sampleHousehold(greek: Boolean = false): HouseholdUiState.Ready {
+    fun s(en: String, el: String) = if (greek) el else en
     val day = 24 * 60 * 60 * 1000L
     val now = System.currentTimeMillis()
+    val panos = s("Panos", "Πάνος")
+    val maria = s("Maria", "Μαρία")
     fun thing(id: String, name: String, space: String, room: String = "r1") =
-        Thing(id, name, room, space, null, false, null, 1, emptyList(), null, "Panos", 0)
+        Thing(id, name, room, space, null, false, null, 1, emptyList(), null, panos, 0)
     return HouseholdUiState.Ready(
-        household = Household("h1", "Home", "u1", "ABCD2345", listOf(Member("u1", "Panos", 0), Member("u2", "Maria", 1)), emptyList()),
-        rooms = listOf(Room("r1", "Bedroom"), Room("r2", "Storage")),
+        household = Household("h1", s("Home", "Σπίτι"), "u1", "ABCD2345", listOf(Member("u1", panos, 0), Member("u2", maria, 1)), emptyList()),
+        rooms = listOf(Room("r1", s("Bedroom", "Υπνοδωμάτιο")), Room("r2", s("Storage", "Αποθήκη"))),
         spaces = listOf(
-            Space("s1", "r1", "Wardrobe"),
-            Space("s2", "r1", "Chest of drawers"),
-            Space("s3", "r1", "Under the bed"),
-            Space("s4", "r2", "Top shelf"),
-            Space("s5", "r2", "Toolbox"),
+            Space("s1", "r1", s("Wardrobe", "Ντουλάπα")),
+            Space("s2", "r1", s("Chest of drawers", "Συρταριέρα")),
+            Space("s3", "r1", s("Under the bed", "Κάτω από το κρεβάτι")),
+            Space("s4", "r2", s("Top shelf", "Πάνω ράφι")),
+            Space("s5", "r2", s("Toolbox", "Εργαλειοθήκη")),
         ),
         things = listOf(
-            thing("t1", "Ski jacket", "s1").copy(ownerId = "u1", season = Season.WINTER, note = "Size L, the red one"),
-            thing("t2", "Wool socks", "s2").copy(quantity = 6, season = Season.WINTER, tags = listOf("ski")),
-            thing("t3", "Beach towels", "s3").copy(quantity = 4, season = Season.SUMMER),
-            thing("t4", "Sun hat", "s1").copy(ownerId = "u2", season = Season.SUMMER),
-            thing("b1", "Christmas box", "s4", "r2").copy(isBox = true),
-            thing("t5", "Tree lights", "s4", "r2").copy(boxId = "b1", tags = listOf("christmas")),
-            thing("t6", "Drill", "s5", "r2").copy(lentTo = "Nikos", lentAtMillis = now - 41 * day),
-            thing("t7", "Tent", "s4", "r2").copy(tags = listOf("camping")),
+            thing("t1", s("Ski jacket", "Μπουφάν σκι"), "s1")
+                .copy(ownerId = "u1", season = Season.WINTER, note = s("Size L, the red one", "Μέγεθος L, το κόκκινο")),
+            thing("t2", s("Wool socks", "Μάλλινες κάλτσες"), "s2").copy(quantity = 6, season = Season.WINTER, tags = listOf(s("ski", "σκι"))),
+            thing("t3", s("Beach towels", "Πετσέτες θαλάσσης"), "s3").copy(quantity = 4, season = Season.SUMMER),
+            thing("t4", s("Sun hat", "Ψάθινο καπέλο"), "s1").copy(ownerId = "u2", season = Season.SUMMER),
+            thing("b1", s("Christmas box", "Κουτί Χριστουγέννων"), "s4", "r2").copy(isBox = true),
+            thing("t5", s("Tree lights", "Λαμπάκια δέντρου"), "s4", "r2").copy(boxId = "b1", tags = listOf(s("christmas", "χριστούγεννα"))),
+            thing("t6", s("Drill", "Τρυπάνι"), "s5", "r2").copy(lentTo = s("Nikos", "Νίκος"), lentAtMillis = now - 41 * day),
+            thing("t7", s("Tent", "Σκηνή"), "s4", "r2").copy(tags = listOf(s("camping", "κάμπινγκ"))),
         ),
         lists = listOf(
-            ThingList("l1", "Ski trip", listOf("t1", "t2", "t7"), setOf("t1"), "Panos", 0),
-            ThingList("l2", "Winter swap", listOf("t3", "t4"), emptySet(), "Maria", 0),
+            ThingList("l1", s("Ski trip", "Ταξίδι για σκι"), listOf("t1", "t2", "t7"), setOf("t1"), panos, 0),
+            ThingList("l2", s("Winter swap", "Αλλαγή εποχής"), listOf("t3", "t4"), emptySet(), maria, 0),
         ),
         trashCount = 1,
         currentUserId = "u1",
@@ -609,7 +617,7 @@ internal fun sampleHousehold(): HouseholdUiState.Ready {
 @Composable
 private fun HouseholdScreenPreview() {
     ClosetAnythingTheme {
-        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions())
+        HouseholdScreen(sampleHousehold(inGreek()), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions())
     }
 }
 
@@ -618,7 +626,7 @@ private fun HouseholdScreenPreview() {
 @Composable
 private fun HouseholdThingsPreview() {
     ClosetAnythingTheme {
-        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Things)
+        HouseholdScreen(sampleHousehold(inGreek()), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Things)
     }
 }
 
@@ -626,7 +634,7 @@ private fun HouseholdThingsPreview() {
 @Composable
 private fun HouseholdListsPreview() {
     ClosetAnythingTheme {
-        HouseholdScreen(sampleHousehold(), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Lists)
+        HouseholdScreen(sampleHousehold(inGreek()), SnackbarHostState(), onBack = {}, onOpen = {}, onOpenSettings = {}, actions = HouseholdActions(), startTab = HouseholdTab.Lists)
     }
 }
 
@@ -634,7 +642,7 @@ private fun HouseholdListsPreview() {
 @Preview(locale = "el")
 @Composable
 private fun HouseholdEmptyPreview() {
-    val home = sampleHousehold()
+    val home = sampleHousehold(inGreek())
     ClosetAnythingTheme {
         HouseholdScreen(
             home.copy(rooms = emptyList(), spaces = emptyList(), things = emptyList(), lists = emptyList(), trashCount = 0),
