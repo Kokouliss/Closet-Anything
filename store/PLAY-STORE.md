@@ -4,12 +4,11 @@ Wording of 31 December 2026, written for one person doing this once, in order. T
 
 ## 0. Verdict
 
-The code is ready for the store once this pull request is merged and the four signing secrets exist. What is not ready sits outside the code, in this order:
+The code is ready for the store once the four signing secrets exist. What is not ready sits outside the code, in this order:
 
 1. **Nothing has run on a phone yet.** Camera, label scanner, printing, Google sign-in and sync between two phones were never tried. Try them before the first upload: a version number uploaded is spent, and a closed test of a broken build wastes its 14 days.
-2. **The two legal pages do not exist** (`anykind-apps.com/closet-anything-privacy/` and `/closet-delete-account/` answer 404). Play refuses the forms without them.
-3. **No signing secrets in this repository**, so `main` still builds a debug app and no bundle.
-4. **Two Firebase steps are unconfirmed:** the SHA-1 on the app `com.closetanything.app`, and `firebase deploy` for the rules.
+2. **No signing secrets in this repository**, so `main` still builds a debug app and no bundle.
+3. **Two Firebase steps are unconfirmed:** the SHA-1 on the app `com.closetanything.app`, and `firebase deploy` for the rules.
 5. **No entry in the Play Console yet.**
 6. **A new personal account must run a closed test** with 12 testers for 14 days, then Google reviews for up to 7 days.
 
@@ -45,8 +44,8 @@ Earliest realistic day on the store: about four weeks after the first phone test
 
 ## 3. Legal pages on anykind-apps.com and the privacy link
 
-1. Make two pages in WordPress, cloned from Shelf Anything's (`/shelf-anything-privacy/`, `/shelf-delete-account/`): **`/closet-anything-privacy/`** and **`/closet-delete-account/`**. Each is one HTML widget: English first, the Greek below under the anchor `#el`, and an "Ελληνικά" link at the top that jumps to it. The texts are `legal/privacy-policy.md` and `legal/delete-account.md`; they were written from the code as it is today. I can put them on the site through its connector on your word.
-2. When both pages answer, tell me: one line in `feature/auth/.../About.kt` (`PRIVACY_URL`) turns on the Privacy policy row in Settings. The app opens the `#el` half when it shows Greek.
+1. Both pages are live since 31 December 2026, cloned from Shelf Anything's: [anykind-apps.com/closet-anything-privacy/](https://anykind-apps.com/closet-anything-privacy/) and [anykind-apps.com/closet-delete-account/](https://anykind-apps.com/closet-delete-account/). Each is one HTML widget: English first, the Greek below under the anchor `#el`, and an "Ελληνικά" link at the top that jumps to it. The texts are `legal/privacy-policy.md` and `legal/delete-account.md`, written from the code as it is today: change a file and its page together, and the date on both.
+2. `PRIVACY_URL` in `feature/auth/.../About.kt` points at the privacy page, so Settings shows the Privacy policy row. The app opens the `#el` half when it shows Greek.
 3. The app's own page, [anykind-apps.com/apps/closet-anything/](https://anykind-apps.com/apps/closet-anything/), exists already; Share the app sends it. After launch, give it the Play link.
 4. Both addresses go into the Play Console: the privacy page under **App content → Privacy policy**, the delete page under **App content → Data safety → Data deletion**. Play fetches them, so they must be live first.
 
@@ -98,7 +97,7 @@ Earliest realistic day on the store: about four weeks after the first phone test
 2. Firebase: add the debug SHA-1 to `com.closetanything.app` if it is missing; run `firebase deploy` in `firebase/`.
 3. GitHub: add the four signing secrets; merge this pull request; confirm `closet-anything-1.0.<run>.aab` on the release page.
 4. Firebase: add the upload key's SHA-1 and SHA-256.
-5. Site: publish the two legal pages, or say "publish" and I do it; then I set `PRIVACY_URL`.
+5. Site: done. Both legal pages are live and `PRIVACY_URL` points at the privacy page.
 6. Play Console: create the app; fill App content from `forms/`; fill the listing from `listing/` and `graphics/`, English then Greek.
 7. Internal testing: upload the bundle; add the Play app signing key's SHA-1 to Firebase; install from Play; sign in with Google.
 8. Closed testing: 12 or more testers opted in for 14 days; then Apply for production.
