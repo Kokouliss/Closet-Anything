@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app logo. A launcher shows the middle 72dp of the 108dp canvas, so 18dp of inset on every side
-     puts the 100-unit tile of the logo exactly there. Its shapes stay inside the 66dp safe zone. -->
+<!-- The app logo. A launcher shows the middle 72dp of the 108dp canvas, and a round mask only 66dp of it:
+     21% of inset on every side keeps the chest, its feet and all six knobs, which reach near the edge of
+     the 100-unit tile, inside the circle (the same inset as List, Vault and Shelf Anything). -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/core_ui_logo_closet"
-    android:inset="16.6667%" />
+    android:inset="21%" />

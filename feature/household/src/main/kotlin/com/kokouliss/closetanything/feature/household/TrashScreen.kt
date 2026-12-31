@@ -172,15 +172,17 @@ internal fun TrashScreen(
     }
 }
 
-/** Sample data for the previews and the drawn screens. */
-internal fun sampleTrash(): TrashUiState.Ready {
+/** Sample data for the previews and the drawn screens, with Greek names when [greek]. */
+internal fun sampleTrash(greek: Boolean = false): TrashUiState.Ready {
+    fun s(en: String, el: String) = if (greek) el else en
     val day = 24 * 60 * 60 * 1000L
-    val now = System.currentTimeMillis()
+    // Half a day past the mark, so the screen's own clock read a moment later never lands on the other side of a day.
+    val now = System.currentTimeMillis() - day / 2
     fun thing(id: String, name: String, space: String, daysAgo: Int) =
-        Thing(id, name, "r1", space, null, false, null, 1, emptyList(), null, "Panos", 0, trashedAtMillis = now - daysAgo * day)
+        Thing(id, name, "r1", space, null, false, null, 1, emptyList(), null, s("Panos", "Πάνος"), 0, trashedAtMillis = now - daysAgo * day)
     return TrashUiState.Ready(
-        things = listOf(thing("x1", "Old trainers", "s1", 2), thing("x2", "Broken umbrella", "gone", 21)),
-        homes = mapOf("x1" to "Bedroom › Wardrobe"),
+        things = listOf(thing("x1", s("Old trainers", "Παλιά αθλητικά"), "s1", 2), thing("x2", s("Broken umbrella", "Σπασμένη ομπρέλα"), "gone", 21)),
+        homes = mapOf("x1" to s("Bedroom › Wardrobe", "Υπνοδωμάτιο › Ντουλάπα")),
         spaces = emptyList(),
     )
 }
@@ -190,6 +192,6 @@ internal fun sampleTrash(): TrashUiState.Ready {
 @Composable
 private fun TrashScreenPreview() {
     ClosetAnythingTheme {
-        TrashScreen(sampleTrash(), SnackbarHostState(), onBack = {}, onRestore = { _, _ -> }, onDeleteForGood = {})
+        TrashScreen(sampleTrash(inGreek()), SnackbarHostState(), onBack = {}, onRestore = { _, _ -> }, onDeleteForGood = {})
     }
 }
