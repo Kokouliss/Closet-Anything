@@ -571,7 +571,7 @@ private fun HouseholdMenu(
 
 /** True while a preview or a drawn screen renders in Greek, so the sample names below follow the strings. */
 @Composable
-internal fun inGreek() = LocalContext.current.resources.configuration.locales[0].language == "el"
+internal fun inGreek() = LocalResources.current.configuration.locales[0].language == "el"
 
 /** Sample data for the previews and the drawn screens, with Greek names when [greek]. */
 internal fun sampleHousehold(greek: Boolean = false): HouseholdUiState.Ready {
